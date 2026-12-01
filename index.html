@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ChannelsDB 2DProts + Mol* Curator — Celé ChannelsDB 2.0 + Google Slides &amp; Sheets</title>
+  <title>ChannelsDB 2DProts + Mol* Curator — Full ChannelsDB 2.0 + Google Slides &amp; Sheets</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css" />
   <script src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js" defer></script>
   <style>
@@ -271,22 +271,22 @@
         <span class="brand-dot"></span>
         <div>
           <h1>ChannelsDB 2DProts + Mol* Curator</h1>
-          <div class="brand-sub" id="catalogSub">Načítám živý katalog ChannelsDB 2.0 (85 344 struktur)...</div>
+          <div class="brand-sub" id="catalogSub">Loading live ChannelsDB 2.0 catalog (85,344 structures)...</div>
         </div>
       </div>
 
       <div class="toolbar">
-        <span id="hdrCounters" class="pill mono">Hodnoceno: 0</span>
-        <button id="btnLogToggle" class="btn">📋 Kurátorský log &amp; ML</button>
-        <button id="btnSyncAll" class="btn">☁ Sync neodeslané (<span id="unsyncedCount">0</span>)</button>
+        <span id="hdrCounters" class="pill mono">Reviewed: 0</span>
+        <button id="btnLogToggle" class="btn">📋 Curation Log &amp; ML</button>
+        <button id="btnSyncAll" class="btn">☁ Sync unsynced (<span id="unsyncedCount">0</span>)</button>
         <button id="btnSettings" class="btn btn-primary">⚙ Google Slides &amp; Sheets</button>
         <button id="btnExportCsv" class="btn">⬇ CSV</button>
         <button id="btnExportJson" class="btn">⬇ JSON</button>
-        <label class="btn" title="Načíst uložené štítky ze souboru JSON nebo JSONL">
+        <label class="btn" title="Load saved labels from a JSON or JSONL file">
           ⬆ Import
           <input id="importFile" type="file" accept=".json,.jsonl" class="hidden" />
         </label>
-        <button id="btnTheme" class="btn" title="Přepnout světlý / tmavý motiv">◐</button>
+        <button id="btnTheme" class="btn" title="Toggle light / dark theme">◐</button>
       </div>
     </div>
   </header>
@@ -295,12 +295,12 @@
   <section id="logDrawer" class="drawer hidden">
     <div class="card">
       <div class="card-hd">
-        <span>Kurátorský log všech vyhodnocených tunelů napříč ChannelsDB &amp; ML separabilita</span>
+        <span>Curation Log of All Reviewed Tunnels Across ChannelsDB &amp; ML Separability</span>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button id="btnPullSheets" class="btn btn-sm">⬇ Načíst z Google Sheets</button>
-          <button id="btnCopyJson" class="btn btn-sm">📋 Kopírovat JSON</button>
-          <button id="btnClearLog" class="btn btn-sm" style="color:#ef4444;">Vymazat lokální log</button>
-          <button id="btnCloseLog" class="btn btn-sm">Zavřít ✕</button>
+          <button id="btnPullSheets" class="btn btn-sm">⬇ Pull from Google Sheets</button>
+          <button id="btnCopyJson" class="btn btn-sm">📋 Copy JSON</button>
+          <button id="btnClearLog" class="btn btn-sm" style="color:#ef4444;">Clear local log</button>
+          <button id="btnCloseLog" class="btn btn-sm">Close ✕</button>
         </div>
       </div>
       <div class="card-bd" id="logDrawerBody"></div>
@@ -312,16 +312,16 @@
     <!-- LEFT: ChannelsDB 2.0 Full Catalog Browser -->
     <aside class="card">
       <div class="card-hd">
-        <span>Katalog ChannelsDB 2.0</span>
+        <span>ChannelsDB 2.0 Catalog</span>
         <span id="catBadge" class="pill mono">…</span>
       </div>
       <div class="card-bd">
         <form id="jumpForm" class="search-row">
-          <input id="jumpInput" class="inp mono" placeholder="PDB (1tqn, 1j4n) nebo UniProt (P08684)" autocomplete="off" />
-          <button type="submit" class="btn btn-primary">Načíst</button>
+          <input id="jumpInput" class="inp mono" placeholder="PDB (1tqn, 1j4n) or UniProt (P08684)" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Load</button>
         </form>
 
-        <div class="preset-wrap" title="Rychlé ukázkové struktury z ChannelsDB 2.0">
+        <div class="preset-wrap" title="Quick example structures from ChannelsDB 2.0">
           <button class="preset-chip" data-src="pdb" data-id="1tqn">1tqn (CYP3A4)</button>
           <button class="preset-chip" data-src="pdb" data-id="1j4n">1j4n (AQP1 TM)</button>
           <button class="preset-chip" data-src="pdb" data-id="1bl8">1bl8 (KcsA TM)</button>
@@ -330,31 +330,31 @@
           <button class="preset-chip" data-src="alphafill" data-id="P08684">AF:P08684</button>
         </div>
 
-        <label class="field-lbl">Kategorie v celém ChannelsDB 2.0</label>
+        <label class="field-lbl">Category across ChannelsDB 2.0</label>
         <select id="catFilter" class="sel" style="width:100%;">
-          <option value="all_pdb">Všechny PDB záznamy (55 243)</option>
-          <option value="reviewed">ReviewedChannels (kurátorované)</option>
-          <option value="tm_pores">TransmembranePores (TM póry)</option>
-          <option value="csa">CSATunnels (aktivní místa CSA)</option>
-          <option value="cofactor">CofactorTunnels (kofaktory)</option>
-          <option value="procognate">ProcognateTunnels (ligandy)</option>
-          <option value="alphafill">AlphaFill (30 101 AF modelů)</option>
+          <option value="all_pdb">All PDB entries (55,243)</option>
+          <option value="reviewed">ReviewedChannels (curated)</option>
+          <option value="tm_pores">TransmembranePores (TM pores)</option>
+          <option value="csa">CSATunnels (CSA active sites)</option>
+          <option value="cofactor">CofactorTunnels (cofactors)</option>
+          <option value="procognate">ProcognateTunnels (ligands)</option>
+          <option value="alphafill">AlphaFill (30,101 AF models)</option>
         </select>
 
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filtrovat ID..." />
-          <button id="btnRandQueue" class="btn btn-sm" title="Vybrat 25 náhodných struktur z vybrané kategorie">🎲 Fronta 25</button>
+          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filter ID..." />
+          <button id="btnRandQueue" class="btn btn-sm" title="Pick 25 random structures from the selected category">🎲 Queue 25</button>
         </div>
 
         <div id="queueBar" class="hidden" style="margin-top:7px;padding:6px 8px;border-radius:6px;border:1px solid var(--bdr);background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
           <button id="qPrev" class="btn btn-sm">◀</button>
-          <span id="qPos" class="mono">Fronta 1/25</span>
+          <span id="qPos" class="mono">Queue 1/25</span>
           <button id="qNext" class="btn btn-sm">▶</button>
-          <button id="qExit" class="btn btn-sm" title="Zrušit náhodnou frontu">✕</button>
+          <button id="qExit" class="btn btn-sm" title="Exit random queue">✕</button>
         </div>
 
         <div id="entryList" class="entry-list">
-          <div class="muted" style="padding:12px;text-align:center;">Načítám katalog...</div>
+          <div class="muted" style="padding:12px;text-align:center;">Loading catalog...</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;" class="muted">
           <span id="catPageInfo" class="mono">—</span>
@@ -371,13 +371,13 @@
       <div class="card-hd" style="flex-wrap:wrap;">
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="entryTitle" style="font-size:14px;font-weight:700;">Vyberte strukturu z ChannelsDB 2.0</span>
+            <span id="entryTitle" style="font-size:14px;font-weight:700;">Select a structure from ChannelsDB 2.0</span>
             <span id="membraneBadge" class="pill hidden"></span>
           </div>
-          <div id="entrySubtitle" class="muted" style="font-size:11.5px;margin-top:2px;">Zadejte libovolné PDB ID / UniProt ID vlevo nebo klikněte na ukázkovou strukturu.</div>
+          <div id="entrySubtitle" class="muted" style="font-size:11.5px;margin-top:2px;">Enter any PDB ID / UniProt ID on the left or click an example structure.</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <div class="seg-grp" title="Přepnout rozvržení 2DProts a 3D Mol*">
+          <div class="seg-grp" title="Switch 2DProts and 3D Mol* layout">
             <button id="vizBoth" class="seg-btn active" data-viz="both">2D + 3D</button>
             <button id="viz2d" class="seg-btn" data-viz="2d">2DProts</button>
             <button id="viz3d" class="seg-btn" data-viz="3d">3D Mol*</button>
@@ -390,7 +390,7 @@
       </div>
 
       <div id="loadStatus" class="hidden" style="padding:8px 12px;border-bottom:1px solid var(--bdr);font-size:12px;display:flex;align-items:center;gap:8px;">
-        <span class="spinner"></span><span id="loadStatusText">Načítám data...</span>
+        <span class="spinner"></span><span id="loadStatusText">Loading data...</span>
       </div>
 
       <div id="vizSplit" class="viz-split mode-both">
@@ -398,7 +398,7 @@
           <span class="viz-pane-label">2DProts</span>
           <div id="svgStage" class="svg-stage">
             <div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:24px;text-align:center;">
-              Připraveno pro celé ChannelsDB 2.0 (55 243 PDB + 30 101 AlphaFill). Načítám výchozí ukázku...
+              Ready for all of ChannelsDB 2.0 (55,243 PDB + 30,101 AlphaFill). Loading default example...
             </div>
           </div>
         </div>
@@ -407,7 +407,7 @@
           <div class="molstar-wrap">
             <div id="molstarHost" style="width:100%;height:100%;"></div>
             <div id="molstarOverlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:16px;text-align:center;font-size:12px;pointer-events:none;background:rgba(11,17,32,0.55);">
-              Inicializuji 3D Mol*...
+              Initializing 3D Mol*...
             </div>
           </div>
         </div>
@@ -415,46 +415,46 @@
 
       <div class="svg-controls">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="muted">Azimut φ:</span>
+          <span class="muted">Azimuth φ:</span>
           <input id="phiSlider" type="range" min="0" max="360" step="5" value="0" style="width:130px;accent-color:var(--accent);" />
           <span id="phiVal" class="mono" style="width:34px;">0°</span>
-          <button id="btnResetPhi" class="btn btn-sm">Optimální [R]</button>
-          <button id="btnFocus3d" class="btn btn-sm" title="Přiblížit 3D Mol* kameru na vybraný tunel">🎯 Fokus 3D</button>
+          <button id="btnResetPhi" class="btn btn-sm">Optimal [R]</button>
+          <button id="btnFocus3d" class="btn btn-sm" title="Focus 3D Mol* camera on the selected tunnel">🎯 Focus 3D</button>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
             <input id="chkFocus" type="checkbox" checked /> TM / Lining [F]
           </label>
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input id="chkOthers" type="checkbox" checked /> Ostatní tunely
+            <input id="chkOthers" type="checkbox" checked /> Other tunnels
           </label>
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input id="chkMolLining" type="checkbox" checked /> Lemující 3D
+            <input id="chkMolLining" type="checkbox" checked /> Lining 3D
           </label>
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input id="chkMolMembrane" type="checkbox" checked /> Membrána 3D
+            <input id="chkMolMembrane" type="checkbox" checked /> Membrane 3D
           </label>
         </div>
       </div>
 
       <div class="legend-row">
         <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#1b9e77;display:inline-block;"></span>TM / α-helix</span>
-        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#0f766e;border:1.5px solid #facc15;display:inline-block;"></span>Lemující SSE</span>
+        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#0f766e;border:1.5px solid #facc15;display:inline-block;"></span>Lining SSE</span>
         <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#60a5fa;display:inline-block;"></span>β-strand</span>
-        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:rgba(245,158,11,0.35);border:1px dashed #d97706;display:inline-block;"></span>Membrána (±z_half)</span>
+        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:rgba(245,158,11,0.35);border:1px dashed #d97706;display:inline-block;"></span>Membrane (±z_half)</span>
         <span class="legend-item"><span style="width:8px;height:8px;transform:rotate(45deg);background:#fef08a;border:1px solid #0f172a;display:inline-block;"></span>Origin</span>
         <span class="legend-item"><span style="width:9px;height:9px;border-radius:999px;border:1.5px dashed #ef4444;display:inline-block;"></span>Bottleneck</span>
       </div>
 
       <div class="card-bd">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-          <span style="font-weight:600;font-size:12px;">Kanály a tunely v této struktuře (<span id="chanCount" class="mono">0</span>)</span>
+          <span style="font-weight:600;font-size:12px;">Channels and tunnels in this structure (<span id="chanCount" class="mono">0</span>)</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <select id="groupFilter" class="sel" style="padding:2px 6px;font-size:11px;">
-              <option value="all">Všechny skupiny</option>
+              <option value="all">All groups</option>
             </select>
-            <button id="btnPrevChan" class="btn btn-sm" title="Předchozí kanál [↑]">▲</button>
-            <button id="btnNextChan" class="btn btn-sm" title="Další kanál [↓]">▼</button>
+            <button id="btnPrevChan" class="btn btn-sm" title="Previous channel [↑]">▲</button>
+            <button id="btnNextChan" class="btn btn-sm" title="Next channel [↓]">▼</button>
           </div>
         </div>
         <div id="chanGrid" class="chan-grid"></div>
@@ -464,29 +464,29 @@
     <!-- RIGHT: Tunnel Curation Form + Properties + Direct Google Slides & Sheets Sync -->
     <aside class="card col-curate">
       <div class="card-hd">
-        <span>Kurace tunelu → GSlides + GSheets</span>
+        <span>Tunnel Curation → GSlides + GSheets</span>
         <span id="curChanBadge" class="pill mono">—</span>
       </div>
       <div class="card-bd">
         <div id="existingCdbBox" class="hidden" style="padding:6px 8px;border-radius:7px;border:1px solid var(--bdr);background:var(--surface-2);margin-bottom:8px;font-size:11.5px;"></div>
 
-        <label class="field-lbl" style="margin-top:0;">Verdikt (klávesy <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</label>
+        <label class="field-lbl" style="margin-top:0;">Verdict (keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</label>
         <div class="verdict-row">
-          <button id="vTrue" class="btn" data-verdict="true_tunnel">✓ Skutečný</button>
-          <button id="vUnc" class="btn" data-verdict="uncertain">? Nejistý</button>
-          <button id="vArt" class="btn" data-verdict="artifact">✕ Artefakt</button>
+          <button id="vTrue" class="btn" data-verdict="true_tunnel">✓ True tunnel</button>
+          <button id="vUnc" class="btn" data-verdict="uncertain">? Uncertain</button>
+          <button id="vArt" class="btn" data-verdict="artifact">✕ Artifact</button>
         </div>
 
-        <label class="field-lbl" for="tunnelLabelInp">Název / popisek tunelu (do titulku slidu i Sheets)</label>
-        <input id="tunnelLabelInp" class="inp" style="width:100%;" placeholder="např. Hlavní substrátový tunel 2a / Povrchová rýha..." />
+        <label class="field-lbl" for="tunnelLabelInp">Tunnel name / label (used in slide title &amp; Sheets)</label>
+        <input id="tunnelLabelInp" class="inp" style="width:100%;" placeholder="e.g. Main substrate tunnel 2a / Surface groove..." />
 
-        <label class="field-lbl" for="tunnelDescInp">Podrobný komentář a pozorování</label>
-        <textarea id="tunnelDescInp" class="txt" placeholder="Jak tunel vidíte: kudy vstupuje, jaká rezidua tvoří bránu, biologická role nebo důvod zamítnutí jako artefakt..."></textarea>
+        <label class="field-lbl" for="tunnelDescInp">Detailed comment &amp; observations</label>
+        <textarea id="tunnelDescInp" class="txt" placeholder="How you observe the tunnel: entry point, gating residues, biological role, or reason for marking as an artifact..."></textarea>
 
-        <div class="tag-group-title">Biologické / funkční příznaky</div>
+        <div class="tag-group-title">Biological / functional flags</div>
         <div id="bioTagsWrap" class="tags-wrap"></div>
 
-        <div class="tag-group-title">Příznaky artefaktu / kvality</div>
+        <div class="tag-group-title">Artifact / quality flags</div>
         <div id="artTagsWrap" class="tags-wrap"></div>
 
         <div class="sync-box">
@@ -497,34 +497,34 @@
             <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
               <input id="tgtSheets" type="checkbox" checked /> Google Sheets
             </label>
-            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Automaticky odeslat na Google po zvolení verdiktu">
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Automatically upload to Google when a verdict is selected">
               <input id="chkAutoSync" type="checkbox" /> Auto-sync
             </label>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;">
-            <span class="muted">Obrázek do slidu:</span>
+            <span class="muted">Slide image:</span>
             <select id="slideImgMode" class="sel" style="padding:2px 6px;font-size:11px;">
               <option value="both">2DProts + 3D Mol*</option>
-              <option value="2d">Pouze 2DProts</option>
-              <option value="3d">Pouze 3D Mol*</option>
+              <option value="2d">2DProts only</option>
+              <option value="3d">3D Mol* only</option>
             </select>
           </div>
           <div style="display:flex;gap:6px;">
-            <button id="btnSaveGoogle" class="btn btn-primary" style="flex:1;justify-content:center;">☁ Uložit do GSlides + GSheets [Ctrl+S]</button>
+            <button id="btnSaveGoogle" class="btn btn-primary" style="flex:1;justify-content:center;">☁ Save to GSlides + GSheets [Ctrl+S]</button>
           </div>
           <div id="syncStatusBox" class="status-banner hidden"></div>
         </div>
 
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="font-weight:600;font-size:11.5px;">Profil poloměru R(D)</span>
+            <span style="font-weight:600;font-size:11.5px;">Radius profile R(D)</span>
             <span id="sparkMeta" class="mono muted" style="font-size:10.5px;">—</span>
           </div>
           <div id="sparkHost" style="height:74px;background:var(--bg);border:1px solid var(--bdr);border-radius:7px;overflow:hidden;"></div>
         </div>
 
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr);">
-          <div style="font-weight:600;font-size:11.5px;margin-bottom:5px;">Geometrie &amp; fyzikálně-chemické rysy</div>
+          <div style="font-weight:600;font-size:11.5px;margin-bottom:5px;">Geometry &amp; physicochemical properties</div>
           <div id="propsGrid" class="kv-grid"></div>
           <div id="liningSseLine" class="muted" style="font-size:11px;margin-top:5px;"></div>
         </div>
@@ -536,48 +536,48 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="card-hd">
-        <span>⚙ Nastavení Google Slides &amp; Google Sheets (Apps Script Webhook)</span>
-        <button id="btnCloseSettings" class="btn btn-sm">Zavřít ✕</button>
+        <span>⚙ Google Slides &amp; Google Sheets Settings (Apps Script Webhook)</span>
+        <button id="btnCloseSettings" class="btn btn-sm">Close ✕</button>
       </div>
       <div class="card-bd" style="display:flex;flex-direction:column;gap:10px;">
         <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--bdr);font-size:12px;">
-          <strong>Připravená prezentace Google Slides:</strong><br/>
+          <strong>Preconfigured Google Slides presentation:</strong><br/>
           <a id="slidesDeckLink" href="https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit" target="_blank" rel="noopener">
             https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit ↗
           </a>
-          <div id="sheetsLinkRow" class="muted" style="margin-top:4px;font-size:11.5px;">Google Sheets tabulka se vytvoří automaticky při prvním připojení Apps Scriptu (nebo vložte vlastní ID v <code>Code.gs</code>).</div>
+          <div id="sheetsLinkRow" class="muted" style="margin-top:4px;font-size:11.5px;">A Google Sheets spreadsheet will be created automatically on first Apps Script connection (or specify your own ID in <code>Code.gs</code>).</div>
         </div>
 
         <div>
-          <label class="field-lbl" for="cfgWebhookUrl" style="margin-top:0;">Google Apps Script Web App URL (končí na <code>/exec</code>)</label>
+          <label class="field-lbl" for="cfgWebhookUrl" style="margin-top:0;">Google Apps Script Web App URL (ends with <code>/exec</code>)</label>
           <input id="cfgWebhookUrl" class="inp mono" style="width:100%;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
-            <label class="field-lbl" for="cfgCurator" style="margin-top:0;">Jméno kurátora / ORCID</label>
-            <input id="cfgCurator" class="inp" style="width:100%;" placeholder="např. Karel Berka" />
+            <label class="field-lbl" for="cfgCurator" style="margin-top:0;">Curator name / ORCID</label>
+            <input id="cfgCurator" class="inp" style="width:100%;" placeholder="e.g. Karel Berka" />
           </div>
           <div>
-            <label class="field-lbl" for="cfgToken" style="margin-top:0;">Volitelný Webhook token (pokud nastaven v Code.gs)</label>
-            <input id="cfgToken" class="inp mono" style="width:100%;" placeholder="(volitelné)" />
+            <label class="field-lbl" for="cfgToken" style="margin-top:0;">Optional Webhook token (if set in Code.gs)</label>
+            <input id="cfgToken" class="inp mono" style="width:100%;" placeholder="(optional)" />
           </div>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnSaveSettings" class="btn btn-primary">Uložit nastavení</button>
-          <button id="btnTestWebhook" class="btn">🔌 Otestovat připojení</button>
+          <button id="btnSaveSettings" class="btn btn-primary">Save settings</button>
+          <button id="btnTestWebhook" class="btn">🔌 Test connection</button>
         </div>
         <div id="settingsTestOut" class="status-banner hidden"></div>
 
         <details style="border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;background:var(--bg);">
-          <summary style="cursor:pointer;font-weight:600;font-size:12px;">📖 Návod: 2minutové nasazení Google Apps Script webhooku (Code.gs)</summary>
+          <summary style="cursor:pointer;font-weight:600;font-size:12px;">📖 Guide: 2-minute Google Apps Script webhook deployment (Code.gs)</summary>
           <ol style="margin:8px 0 4px 18px;padding:0;font-size:12px;line-height:1.6;">
-            <li>Otevřete <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> pod svým Google účtem a klikněte na <strong>Nový projekt</strong>.</li>
-            <li>Zkopírujte soubor <code>google_apps_script/Code.gs</code> z repozitáře (ID vaší prezentace Slides je tam již předvyplněné) a vložte jej do <code>Code.gs</code>.</li>
-            <li>Klikněte na <strong>Nasadit → Nové nasazení → Webová aplikace</strong>, zvolte <em>Spustit jako: Já</em> a <em>Kdo má přístup: Kdokoli</em>, a potvrďte oprávnění pro Slides &amp; Sheets.</li>
-            <li>Zkopírujte výslednou URL (<code>https://script.google.com/macros/s/.../exec</code>), vložte ji výše a klikněte na <strong>Otestovat připojení</strong>.</li>
-            <li><strong>Bez webhooku?</strong> Všechna hodnocení se ukládají lokálně do prohlížeče; tlačítkem <strong>⬇ JSON</strong> je můžete kdykoli exportovat a nechat Antigravity jedním příkazem nahrát do Google Slides.</li>
+            <li>Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> under your Google account and click <strong>New project</strong>.</li>
+            <li>Copy the file <code>google_apps_script/Code.gs</code> from the repository (your Slides presentation ID is already prefilled) and paste it into <code>Code.gs</code>.</li>
+            <li>Click <strong>Deploy → New deployment → Web app</strong>, set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, and grant permissions for Slides &amp; Sheets.</li>
+            <li>Copy the generated Web App URL (<code>https://script.google.com/macros/s/.../exec</code>), paste it above, and click <strong>Test connection</strong>.</li>
+            <li><strong>No webhook?</strong> All reviews are saved locally in your browser; you can export them anytime with <strong>⬇ JSON</strong> or <strong>⬇ CSV</strong> and sync them via <code>sync_to_gslides.py</code>.</li>
           </ol>
         </details>
       </div>
@@ -630,23 +630,23 @@ const GROUP_META = {
 };
 
 const BIO_FLAGS = [
-  { id: "substrate_access",  label: "Přístup substrátu" },
-  { id: "product_egress",    label: "Výstup produktu" },
-  { id: "solvent_water",     label: "Voda / solvent" },
-  { id: "membrane_access",   label: "Membránový přístup" },
-  { id: "ion_pore",          label: "Iontový / TM pór" },
-  { id: "gating_bottleneck", label: "Bránové zúžení" },
-  { id: "gold_positive",     label: "Učebnicový tunel" },
+  { id: "substrate_access",  label: "Substrate access" },
+  { id: "product_egress",    label: "Product egress" },
+  { id: "solvent_water",     label: "Water / solvent" },
+  { id: "membrane_access",   label: "Membrane access" },
+  { id: "ion_pore",          label: "Ion / TM pore" },
+  { id: "gating_bottleneck", label: "Gating bottleneck" },
+  { id: "gold_positive",     label: "Textbook tunnel" },
 ];
 
 const ART_FLAGS = [
-  { id: "surface_groove",    label: "Povrchová rýha" },
-  { id: "disordered_loop",   label: "Nízké pLDDT / smyčka" },
-  { id: "wrong_origin",      label: "Špatný origin" },
-  { id: "too_short",         label: "Příliš krátký" },
-  { id: "duplicate_branch",  label: "Duplicitní větev" },
-  { id: "membrane_artifact", label: "Membránový artefakt" },
-  { id: "crystal_contact",   label: "Krystalový artefakt" },
+  { id: "surface_groove",    label: "Surface groove" },
+  { id: "disordered_loop",   label: "Low pLDDT / loop" },
+  { id: "wrong_origin",      label: "Wrong origin" },
+  { id: "too_short",         label: "Too short" },
+  { id: "duplicate_branch",  label: "Duplicate branch" },
+  { id: "membrane_artifact", label: "Membrane artifact" },
+  { id: "crystal_contact",   label: "Crystal contact" },
 ];
 
 // ============================================================================
@@ -1260,14 +1260,14 @@ async function loadChannelsDBEntry(src, rawId) {
   const entryId = isAf ? rawId.trim().toUpperCase() : rawId.trim().toLowerCase();
   if (!entryId) return;
 
-  setLoading(true, `Načítám ${entryId} z ChannelsDB 2.0 a strukturních databází...`);
+  setLoading(true, `Loading ${entryId} from ChannelsDB 2.0 and structural databases...`);
   try {
     const chUrl = isAf ? `${CDB_API}/channels/alphafill/${entryId}` : `${CDB_API}/channels/pdb/${entryId}`;
     const anUrl = isAf ? `${CDB_API}/annotations/alphafill/${entryId}` : `${CDB_API}/annotations/pdb/${entryId}`;
 
     const [chData, anData] = await Promise.all([fetchJsonSafe(chUrl), fetchJsonSafe(anUrl)]);
     if (!chData || !chData.Channels) {
-      throw new Error(`Záznam ${entryId} nebyl v ChannelsDB 2.0 (${src}) nalezen.`);
+      throw new Error(`Entry ${entryId} was not found in ChannelsDB 2.0 (${src}).`);
     }
 
     // Build existing channel annotations map
@@ -1294,7 +1294,7 @@ async function loadChannelsDBEntry(src, rawId) {
       : `https://www.ebi.ac.uk/pdbe/entry-files/download/${entryId}_updated.cif`;
 
     if (!isAf) {
-      setLoading(true, `Stahuji Cα souřadnice, SSE (PDBe) a membránovou orientaci (OPM) pro ${entryId.toUpperCase()}...`);
+      setLoading(true, `Fetching Cα coordinates, SSEs (PDBe) and membrane orientation (OPM) for ${entryId.toUpperCase()}...`);
       const [cifTxt, ssJson, sumJson, opmTxt] = await Promise.all([
         fetchTextSafe(`${PDBE_MS}/${entryId}/atoms?label_atom_id=CA&encoding=cif`),
         fetchJsonSafe(`${PDBE_API}/pdb/entry/secondary_structure/${entryId}`),
@@ -1350,7 +1350,7 @@ async function loadChannelsDBEntry(src, rawId) {
         }
       }
     } else {
-      setLoading(true, `Stahuji AlphaFold strukturu a TMDET membránu pro ${entryId}...`);
+      setLoading(true, `Fetching AlphaFold structure and TMDET membrane for ${entryId}...`);
       const [afApi, tmafXml] = await Promise.all([
         fetchJsonSafe(`${AF_API}/${entryId}`),
         fetchTextSafe(`${TMAF_BASE}/${entryId}.xml`),
@@ -1505,7 +1505,7 @@ async function loadChannelsDBEntry(src, rawId) {
     highlightActiveCatalogRow();
   } catch (err) {
     document.getElementById("svgStage").innerHTML =
-      `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#ef4444;padding:24px;text-align:center;">Chyba načtení: ${escHtml(err.message)}</div>`;
+      `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#ef4444;padding:24px;text-align:center;">Load error: ${escHtml(err.message)}</div>`;
   } finally {
     setLoading(false);
   }
@@ -1690,7 +1690,7 @@ function render2DProtsSVG(entry, chan, phiDeg, W = 740, H = 420, forExport = fal
     const [ox, oy] = selPts[0];
     out += `<polygon points="${ox.toFixed(1)},${(oy - 5).toFixed(1)} ${(ox + 5).toFixed(1)},${oy.toFixed(1)} ${ox.toFixed(1)},${(oy + 5).toFixed(1)} ${(ox - 5).toFixed(1)},${oy.toFixed(1)}" fill="#fef08a" stroke="#0f172a" stroke-width="1.3"><title>Origin (D=0 Å)</title></polygon>`;
     const [ex, ey] = selPts[selPts.length - 1];
-    out += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" fill="${chan.color}" stroke="#ffffff" stroke-width="1.6"><title>Výstup (${chan.feat.exit_class})</title></circle>`;
+    out += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" fill="${chan.color}" stroke="#ffffff" stroke-width="1.6"><title>Exit (${chan.feat.exit_class})</title></circle>`;
     const bi = Math.min(Math.max(0, chan.bnIdx), selPts.length - 1);
     const [bx, by, br] = selPts[bi];
     out += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${Math.max(5, br + 1.6).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="3,2"><title>Bottleneck minR=${chan.feat.min_radius_A} Å</title></circle>`;
@@ -1742,7 +1742,7 @@ async function svgToPngBase64(entry, chan, phiDeg) {
     const img = new Image();
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error("Nepodařilo se rasterizovat 2DProts SVG do PNG"));
+      img.onerror = () => reject(new Error("Failed to rasterize 2DProts SVG to PNG"));
       img.src = url;
     });
     const canvas = document.createElement("canvas");
@@ -2015,7 +2015,7 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
             center: [pEnd[0], pEnd[1], pEnd[2]],
             radius: [0.85, 0.85, 0.85],
             color: "#ffffff",
-            tooltip: `Výstup (${chan.feat.exit_class}, D=${chan.feat.length_A} Å)`,
+            tooltip: `Exit (${chan.feat.exit_class}, D=${chan.feat.length_A} Å)`,
           },
         },
       ],
@@ -2118,7 +2118,7 @@ async function ensureMolstarViewer() {
       await new Promise(r => setTimeout(r, 150));
     }
     if (typeof window.molstar === "undefined" || !window.molstar.Viewer) {
-      setMolstarOverlay(true, "Mol* CDN není dostupný (offline režim) — 2DProts funguje dál plně.");
+      setMolstarOverlay(true, "Mol* CDN is unavailable (offline mode) — 2DProts remains fully functional.");
       return null;
     }
     const host = document.getElementById("molstarHost");
@@ -2144,7 +2144,7 @@ async function ensureMolstarViewer() {
     return await molInitPromise;
   } catch (err) {
     molInitPromise = null;
-    setMolstarOverlay(true, "Chyba inicializace Mol*: " + err.message);
+    setMolstarOverlay(true, "Mol* initialization error: " + err.message);
     return null;
   }
 }
@@ -2158,12 +2158,12 @@ async function updateMolstar3D(forceFocus = false) {
   const ch = getSelectedChannel();
   if (!ch) {
     if (btn3d) btn3d.disabled = true;
-    setMolstarOverlay(true, "Žádný kanál k zobrazení.");
+    setMolstarOverlay(true, "No channel to display.");
     return;
   }
 
   const seq = ++molRenderSeq;
-  setMolstarOverlay(true, `Načítám 3D strukturu a tunel #${ch.id} v Mol*...`);
+  setMolstarOverlay(true, `Loading 3D structure and tunnel #${ch.id} in Mol*...`);
   const viewer = await ensureMolstarViewer();
   if (!viewer || seq !== molRenderSeq) return;
 
@@ -2182,7 +2182,7 @@ async function updateMolstar3D(forceFocus = false) {
     if (btn3d) btn3d.disabled = false;
   } catch (err) {
     if (seq !== molRenderSeq) return;
-    setMolstarOverlay(true, "Chyba 3D scény Mol*: " + err.message);
+    setMolstarOverlay(true, "Mol* 3D scene error: " + err.message);
   }
 }
 
@@ -2297,17 +2297,17 @@ function renderEntryUI() {
   const mb = document.getElementById("membraneBadge");
   mb.classList.remove("hidden");
   if (e.isMembrane) {
-    mb.textContent = `Membrána ±${e.zHalf.toFixed(1)} Å · ${e.membraneSource}`;
+    mb.textContent = `Membrane ±${e.zHalf.toFixed(1)} Å · ${e.membraneSource}`;
     mb.style.borderColor = "#d97706"; mb.style.color = "#f59e0b";
   } else {
-    mb.textContent = `Rozpustný / PCA · ${e.sses.length} SSE`;
+    mb.textContent = `Soluble / PCA · ${e.sses.length} SSEs`;
     mb.style.borderColor = "var(--bdr)"; mb.style.color = "var(--muted)";
   }
 
   // Group dropdown
   const groups = Array.from(new Set(e.channels.map(c => c.group)));
   const gSel = document.getElementById("groupFilter");
-  gSel.innerHTML = `<option value="all">Všechny skupiny (${e.channels.length})</option>` +
+  gSel.innerHTML = `<option value="all">All groups (${e.channels.length})</option>` +
     groups.map(g => {
       const cnt = e.channels.filter(c => c.group === g).length;
       const lbl = GROUP_META[g]?.short || g;
@@ -2324,7 +2324,7 @@ function renderChannelList() {
   document.getElementById("chanCount").textContent = String(list.length);
   const grid = document.getElementById("chanGrid");
   if (!list.length) {
-    grid.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:10px;text-align:center;">Žádné kanály v této kategorii.</div>`;
+    grid.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:10px;text-align:center;">No channels in this category.</div>`;
     return;
   }
   const sel = getSelectedChannel();
@@ -2370,7 +2370,7 @@ function renderSelectedChannel() {
   document.getElementById("btnDlPng").disabled = !ch;
 
   if (!ch) {
-    stage.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);">Tato struktura nemá ve zvolené skupině žádné kanály.</div>`;
+    stage.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);">This structure has no channels in the selected group.</div>`;
     document.getElementById("curChanBadge").textContent = "—";
     return;
   }
@@ -2388,7 +2388,7 @@ function renderSelectedChannel() {
   const exBox = document.getElementById("existingCdbBox");
   if (ch.existingName || ch.existingDesc) {
     exBox.classList.remove("hidden");
-    exBox.innerHTML = `<div style="font-weight:700;color:var(--accent);">ChannelsDB anotace: ${escHtml(ch.existingName || "—")}</div>` +
+    exBox.innerHTML = `<div style="font-weight:700;color:var(--accent);">ChannelsDB annotation: ${escHtml(ch.existingName || "—")}</div>` +
       (ch.existingDesc ? `<div class="muted" style="margin-top:2px;">${escHtml(ch.existingDesc)}</div>` : "");
   } else {
     exBox.classList.add("hidden");
@@ -2397,7 +2397,7 @@ function renderSelectedChannel() {
   // Properties grid
   const f = ch.feat;
   document.getElementById("propsGrid").innerHTML = `
-    <div><span class="muted">Délka:</span> ${f.length_A} Å</div>
+    <div><span class="muted">Length:</span> ${f.length_A} Å</div>
     <div><span class="muted">minR / free:</span> ${f.min_radius_A} / ${f.min_free_radius_A}</div>
     <div><span class="muted">maxR:</span> ${f.max_radius_A} Å</div>
     <div><span class="muted">BN ratio:</span> ${f.bottleneck_ratio}</div>
@@ -2407,11 +2407,11 @@ function renderSelectedChannel() {
     <div><span class="muted">Charge:</span> ${f.charge}</div>
     <div><span class="muted">Polarity:</span> ${f.polarity}</div>
     <div><span class="muted">Mutability:</span> ${f.mutability}</div>
-    <div><span class="muted">Výstup:</span> ${f.exit_class}</div>
+    <div><span class="muted">Exit:</span> ${f.exit_class}</div>
     <div><span class="muted">${f.mean_lining_plddt !== "" ? "pLDDT:" : "B-factor:"}</span> ${f.mean_lining_plddt !== "" ? f.mean_lining_plddt : (f.mean_lining_bfactor || "—")}</div>
   `;
   document.getElementById("liningSseLine").innerHTML =
-    `Lemující SSE (${f.n_lining_sses}, reziduí ${f.n_lining_residues}): <span class="mono" style="color:var(--fg);">${escHtml(f.lining_sses || "—")}</span>`;
+    `Lining SSEs (${f.n_lining_sses}, ${f.n_lining_residues} residues): <span class="mono" style="color:var(--fg);">${escHtml(f.lining_sses || "—")}</span>`;
 
   // Populate curation form from saved review (or clean defaults)
   const rev = getReview(ch.recordKey);
@@ -2423,12 +2423,12 @@ function renderSelectedChannel() {
   if (rev?.synced) {
     statusBox.className = "status-banner status-ok";
     const links = [];
-    if (rev.slide_url) links.push(`<a href="${escHtml(rev.slide_url)}" target="_blank" rel="noopener">Otevřít slide ↗</a>`);
-    if (rev.sheet_row) links.push(`Sheets řádek #${rev.sheet_row}`);
-    statusBox.innerHTML = `✓ Synchronizováno s Google${links.length ? " · " + links.join(" · ") : ""}`;
+    if (rev.slide_url) links.push(`<a href="${escHtml(rev.slide_url)}" target="_blank" rel="noopener">Open slide ↗</a>`);
+    if (rev.sheet_row) links.push(`Sheets row #${rev.sheet_row}`);
+    statusBox.innerHTML = `✓ Synced with Google${links.length ? " · " + links.join(" · ") : ""}`;
   } else if (rev?.verdict) {
     statusBox.className = "status-banner status-info";
-    statusBox.textContent = "Uloženo lokálně — klikněte na „☁ Uložit do GSlides + GSheets“ pro odeslání.";
+    statusBox.textContent = `Saved locally — click "☁ Save to GSlides + GSheets" to upload.`;
   } else {
     statusBox.className = "status-banner hidden";
   }
@@ -2512,7 +2512,7 @@ function updateGlobalCounters() {
   const nUnc = all.filter(r => r.verdict === "uncertain").length;
   const nArt = all.filter(r => r.verdict === "artifact").length;
   const nUnsync = all.filter(r => !r.synced).length;
-  document.getElementById("hdrCounters").textContent = `✓ ${nTrue} · ? ${nUnc} · ✕ ${nArt} (celkem ${all.length})`;
+  document.getElementById("hdrCounters").textContent = `✓ ${nTrue} · ? ${nUnc} · ✕ ${nArt} (${all.length} total)`;
   document.getElementById("unsyncedCount").textContent = String(nUnsync);
 }
 
@@ -2524,7 +2524,7 @@ async function pushRecordToGoogle(rec, includeImage = true) {
   if (!url) {
     const sb = document.getElementById("syncStatusBox");
     sb.className = "status-banner status-err";
-    sb.innerHTML = `Není nastavena URL Google Apps Script webhooku — otevřete <strong>⚙ Google Slides &amp; Sheets</strong> (hodnocení je bezpečně uloženo lokálně).`;
+    sb.innerHTML = `Google Apps Script webhook URL is not configured — open <strong>⚙ Google Slides &amp; Sheets</strong> (your review is safely saved locally).`;
     return { ok: false, error: "missing_webhook" };
   }
   const targets = {
@@ -2542,7 +2542,7 @@ async function pushRecordToGoogle(rec, includeImage = true) {
     body: JSON.stringify(payload),
   });
   const data = await resp.json();
-  if (!data.ok) throw new Error(data.error || "Neznámá chyba webhooku");
+  if (!data.ok) throw new Error(data.error || "Unknown webhook error");
 
   const r0 = (data.results || [])[0] || {};
   reviews[rec.record_key] = {
@@ -2565,28 +2565,28 @@ async function handleSaveCurrentToGoogle() {
   if (!rec) return;
   const sb = document.getElementById("syncStatusBox");
   sb.className = "status-banner status-info";
-  sb.innerHTML = `<span class="spinner"></span> Renderuji 2DProts PNG a ukládám do Google Slides + Sheets...`;
+  sb.innerHTML = `<span class="spinner"></span> Rendering 2DProts PNG and saving to Google Slides + Sheets...`;
   try {
     const data = await pushRecordToGoogle(rec, true);
     if (!data.ok) return;
     const saved = reviews[rec.record_key];
     const parts = [];
-    if (saved.slide_url) parts.push(`<a href="${escHtml(saved.slide_url)}" target="_blank" rel="noopener">Otevřít slide ↗</a>`);
-    if (saved.sheet_row && settings.sheetsUrl) parts.push(`<a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">Sheets řádek #${saved.sheet_row} ↗</a>`);
-    else if (saved.sheet_row) parts.push(`Sheets řádek #${saved.sheet_row}`);
+    if (saved.slide_url) parts.push(`<a href="${escHtml(saved.slide_url)}" target="_blank" rel="noopener">Open slide ↗</a>`);
+    if (saved.sheet_row && settings.sheetsUrl) parts.push(`<a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">Sheets row #${saved.sheet_row} ↗</a>`);
+    else if (saved.sheet_row) parts.push(`Sheets row #${saved.sheet_row}`);
     sb.className = "status-banner status-ok";
-    sb.innerHTML = `✓ Uloženo! ${parts.join(" · ")}`;
+    sb.innerHTML = `✓ Saved! ${parts.join(" · ")}`;
     if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
   } catch (err) {
     sb.className = "status-banner status-err";
-    sb.textContent = `Chyba odeslání: ${err.message} (lokální kopie zůstala zachována).`;
+    sb.textContent = `Upload error: ${err.message} (local copy preserved).`;
   }
 }
 
 async function handleSyncAllUnsynced() {
   const unsynced = Object.values(reviews).filter(r => !r.synced);
   if (!unsynced.length) {
-    alert("Všechna lokální hodnocení jsou již synchronizovaná.");
+    alert("All local reviews are already synced.");
     return;
   }
   const url = (settings.webhookUrl || "").trim();
@@ -2610,7 +2610,7 @@ async function handleSyncAllUnsynced() {
       }),
     });
     const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || "Chyba dávkové synchronizace");
+    if (!data.ok) throw new Error(data.error || "Batch sync error");
     for (const res of (data.results || [])) {
       if (reviews[res.record_key]) {
         reviews[res.record_key].synced = true;
@@ -2621,9 +2621,9 @@ async function handleSyncAllUnsynced() {
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
     saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList();
     if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
-    alert(`Úspěšně synchronizováno ${data.saved} záznamů do Google Slides & Sheets.`);
+    alert(`Successfully synced ${data.saved} records to Google Slides & Sheets.`);
   } catch (err) {
-    alert("Chyba dávkové synchronizace: " + err.message);
+    alert("Batch sync error: " + err.message);
   } finally {
     btn.disabled = false;
   }
@@ -2636,7 +2636,7 @@ async function handlePullFromSheets() {
     const qs = new URLSearchParams({ action: "list", token: settings.token || "" });
     const resp = await fetch(`${url}?${qs.toString()}`);
     const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || "Chyba čtení z Sheets");
+    if (!data.ok) throw new Error(data.error || "Error reading from Sheets");
     let count = 0;
     for (const r of (data.records || [])) {
       if (!r.record_key) continue;
@@ -2650,9 +2650,9 @@ async function handlePullFromSheets() {
     }
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
     saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderLogDrawer();
-    alert(`Načteno ${count} záznamů z Google Sheets.`);
+    alert(`Loaded ${count} records from Google Sheets.`);
   } catch (err) {
-    alert("Chyba načítání z Google Sheets: " + err.message);
+    alert("Error loading from Google Sheets: " + err.message);
   }
 }
 
@@ -2662,15 +2662,15 @@ async function handlePullFromSheets() {
 async function initCatalog() {
   const data = await fetchJsonSafe(`${CDB_API}/content`);
   if (!data) {
-    document.getElementById("catalogSub").textContent = "Katalog nedostupný — stále můžete zadat libovolné PDB / UniProt ID přímo.";
-    document.getElementById("entryList").innerHTML = `<div class="muted" style="padding:10px;">Nepodařilo se načíst /api/content.</div>`;
+    document.getElementById("catalogSub").textContent = "Catalog unavailable — you can still enter any PDB / UniProt ID directly.";
+    document.getElementById("entryList").innerHTML = `<div class="muted" style="padding:10px;">Failed to load /api/content.</div>`;
     return;
   }
   catalog = data;
   const nPdb = Object.keys(catalog.PDB || {}).length;
   const nAf = Object.keys(catalog.AlphaFill || {}).length;
   document.getElementById("catalogSub").textContent =
-    `Živý katalog ChannelsDB 2.0: ${(nPdb + nAf).toLocaleString("cs-CZ")} struktur (${nPdb.toLocaleString("cs-CZ")} PDB + ${nAf.toLocaleString("cs-CZ")} AlphaFill)`;
+    `Live ChannelsDB 2.0 catalog: ${(nPdb + nAf).toLocaleString("en-US")} structures (${nPdb.toLocaleString("en-US")} PDB + ${nAf.toLocaleString("en-US")} AlphaFill)`;
   applyCatalogFilter();
 }
 
@@ -2701,7 +2701,7 @@ function applyCatalogFilter() {
 
   filteredEntries = out;
   catPage = 0;
-  document.getElementById("catBadge").textContent = out.length.toLocaleString("cs-CZ");
+  document.getElementById("catBadge").textContent = out.length.toLocaleString("en-US");
   renderCatalogPage();
 }
 
@@ -2714,10 +2714,10 @@ function renderCatalogPage() {
   if (catPage < 0) catPage = 0;
 
   const slice = sourceList.slice(catPage * CAT_PAGE_SIZE, (catPage + 1) * CAT_PAGE_SIZE);
-  document.getElementById("catPageInfo").textContent = `${catPage + 1} / ${pages} (${total.toLocaleString("cs-CZ")})`;
+  document.getElementById("catPageInfo").textContent = `${catPage + 1} / ${pages} (${total.toLocaleString("en-US")})`;
 
   if (!slice.length) {
-    listEl.innerHTML = `<div class="muted" style="padding:12px;text-align:center;">Žádný odpovídající záznam.</div>`;
+    listEl.innerHTML = `<div class="muted" style="padding:12px;text-align:center;">No matching entries.</div>`;
     return;
   }
 
@@ -2777,7 +2777,7 @@ function updateQueueBar() {
   const bar = document.getElementById("queueBar");
   if (!randomQueue) { bar.classList.add("hidden"); return; }
   bar.classList.remove("hidden");
-  document.getElementById("qPos").textContent = `Fronta ${queueIdx + 1} / ${randomQueue.length}`;
+  document.getElementById("qPos").textContent = `Queue ${queueIdx + 1} / ${randomQueue.length}`;
 }
 
 // ============================================================================
@@ -2787,7 +2787,7 @@ function renderLogDrawer() {
   const body = document.getElementById("logDrawerBody");
   const list = Object.values(reviews).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
   if (!list.length) {
-    body.innerHTML = `<div class="muted" style="padding:12px;">Zatím nebyl vyhodnocen žádný tunel. Vyberte tunel, zadejte verdikt, popisek a příznaky.</div>`;
+    body.innerHTML = `<div class="muted" style="padding:12px;">No tunnels reviewed yet. Select a tunnel and enter a verdict, label, and flags.</div>`;
     return;
   }
 
@@ -2808,7 +2808,7 @@ function renderLogDrawer() {
       return { f, mp, mn, d: (mp - mn) / sp };
     }).filter(Boolean).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
     mlHtml = `<div style="margin-bottom:12px;">
-      <div style="font-weight:700;margin-bottom:4px;">Průběžná separabilita ML rysů (✓ n=${pos.length} vs. ✕ n=${neg.length})</div>
+      <div style="font-weight:700;margin-bottom:4px;">Live ML feature separability (✓ n=${pos.length} vs. ✕ n=${neg.length})</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
         ${rows.slice(0, 6).map(r => `<span class="pill mono" style="border-color:${r.d >= 0 ? "#10b981" : "#ef4444"};">${r.f}: d=${r.d >= 0 ? "+" : ""}${r.d.toFixed(2)} (${r.mp.toFixed(1)} vs ${r.mn.toFixed(1)})</span>`).join("")}
       </div>
@@ -2820,17 +2820,17 @@ function renderLogDrawer() {
     return `<tr>
       <td class="mono"><a href="#" class="log-jump" data-src="${escHtml(r.source_db)}" data-id="${escHtml(r.entry_id)}" data-key="${escHtml(r.record_key)}">${escHtml(String(r.entry_id).toUpperCase())}</a></td>
       <td class="mono">${escHtml(r.channel_group)} #${escHtml(r.channel_id)}</td>
-      <td><span class="tiny-badge" style="background:${vCol};">${escHtml(r.verdict || "pozn.")}</span></td>
+      <td><span class="tiny-badge" style="background:${vCol};">${escHtml(r.verdict || "note")}</span></td>
       <td><strong>${escHtml(r.tunnel_label || "—")}</strong><div class="muted" style="font-size:10.5px;">${escHtml((r.description || "").slice(0, 80))}</div></td>
       <td class="mono" style="font-size:10.5px;">${escHtml((r.flags || []).join(", ") || "—")}</td>
       <td class="mono">${r.length_A ?? ""}Å / ${r.min_radius_A ?? ""}Å</td>
-      <td>${r.synced ? (r.slide_url ? `<a href="${escHtml(r.slide_url)}" target="_blank" rel="noopener">Slide ↗</a>` : "☁ OK") : `<span class="muted">lokálně</span>`}</td>
+      <td>${r.synced ? (r.slide_url ? `<a href="${escHtml(r.slide_url)}" target="_blank" rel="noopener">Slide ↗</a>` : "☁ OK") : `<span class="muted">local</span>`}</td>
     </tr>`;
   }).join("");
 
   body.innerHTML = mlHtml + `<div style="max-height:240px;overflow:auto;">
     <table class="tbl">
-      <thead><tr><th>Struktura</th><th>Kanál</th><th>Verdikt</th><th>Popisek &amp; komentář</th><th>Příznaky</th><th>L / minR</th><th>Google</th></tr></thead>
+      <thead><tr><th>Structure</th><th>Channel</th><th>Verdict</th><th>Label &amp; Comment</th><th>Flags</th><th>L / minR</th><th>Google</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>
   </div>`;
@@ -2863,7 +2863,7 @@ function downloadBlob(content, filename, mime) {
 
 function exportCSV() {
   const list = Object.values(reviews);
-  if (!list.length) { alert("Zatím nejsou uložena žádná hodnocení."); return; }
+  if (!list.length) { alert("No reviews saved yet."); return; }
   const cols = [
     "record_key", "updated_at", "curator", "source_db", "entry_id", "uniprot_id", "gene",
     "protein_title", "channel_group", "channel_id", "channel_type", "existing_cdb_name",
@@ -2883,7 +2883,7 @@ function exportCSV() {
 
 function exportJSON() {
   const list = Object.values(reviews);
-  if (!list.length) { alert("Zatím nejsou uložena žádná hodnocení."); return; }
+  if (!list.length) { alert("No reviews saved yet."); return; }
   const payload = {
     schema: "channelsdb_2dprots_curator_v1",
     exported_at: new Date().toISOString(),
@@ -2905,7 +2905,7 @@ function openSettingsModal() {
   document.getElementById("slidesDeckLink").textContent = (settings.slidesUrl || DEFAULT_SLIDES_URL) + " ↗";
   if (settings.sheetsUrl) {
     document.getElementById("sheetsLinkRow").innerHTML =
-      `<strong>Připojená Google Sheets tabulka:</strong> <a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">${escHtml(settings.sheetsUrl)} ↗</a>`;
+      `<strong>Connected Google Sheets spreadsheet:</strong> <a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">${escHtml(settings.sheetsUrl)} ↗</a>`;
   }
   document.getElementById("settingsTestOut").className = "status-banner hidden";
   document.getElementById("settingsModal").classList.remove("hidden");
@@ -3016,7 +3016,7 @@ document.getElementById("btnDl3dPng").addEventListener("click", async () => {
   const ch = getSelectedChannel();
   if (!currentEntry || !ch) return;
   const dataUrl = await captureMolstarPngDataUri();
-  if (!dataUrl) { alert("3D Mol* snímek není k dispozici (přepněte na 2D + 3D nebo 3D Mol*)."); return; }
+  if (!dataUrl) { alert("3D Mol* snapshot is not available (switch to 2D + 3D or 3D Mol*)."); return; }
   const a = document.createElement("a");
   a.href = dataUrl;
   a.download = `${currentEntry.entryId}_${ch.groupTag}_${ch.id}_molstar3d.png`;
@@ -3052,11 +3052,11 @@ document.getElementById("btnCloseLog").addEventListener("click", () => document.
 document.getElementById("btnPullSheets").addEventListener("click", handlePullFromSheets);
 document.getElementById("btnCopyJson").addEventListener("click", async () => {
   const payload = JSON.stringify({ schema: "channelsdb_2dprots_curator_v1", records: Object.values(reviews) }, null, 2);
-  try { await navigator.clipboard.writeText(payload); alert(`Zkopírováno ${Object.keys(reviews).length} záznamů do schránky.`); }
-  catch (_) { prompt("Zkopírujte JSON:", payload); }
+  try { await navigator.clipboard.writeText(payload); alert(`Copied ${Object.keys(reviews).length} records to clipboard.`); }
+  catch (_) { prompt("Copy JSON:", payload); }
 });
 document.getElementById("btnClearLog").addEventListener("click", () => {
-  if (confirm("Vymazat všechna lokálně uložená hodnocení v prohlížeči?")) {
+  if (confirm("Delete all locally saved reviews in this browser?")) {
     reviews = {}; saveReviews(); updateGlobalCounters(); renderChannelList(); renderSelectedChannel(); renderLogDrawer();
   }
 });
@@ -3076,9 +3076,9 @@ document.getElementById("importFile").addEventListener("change", async e => {
     }
     saveReviews(); updateGlobalCounters(); renderChannelList(); renderSelectedChannel();
     if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
-    alert(`Importováno ${n} záznamů.`);
+    alert(`Imported ${n} records.`);
   } catch (err) {
-    alert("Chyba importu: " + err.message);
+    alert("Import error: " + err.message);
   }
   e.target.value = "";
 });
@@ -3092,7 +3092,7 @@ document.getElementById("btnSaveSettings").addEventListener("click", () => {
   saveSettings();
   const out = document.getElementById("settingsTestOut");
   out.className = "status-banner status-ok";
-  out.textContent = "Nastavení uloženo v prohlížeči.";
+  out.textContent = "Settings saved in browser.";
 });
 document.getElementById("btnTestWebhook").addEventListener("click", async () => {
   const url = document.getElementById("cfgWebhookUrl").value.trim();
@@ -3100,16 +3100,16 @@ document.getElementById("btnTestWebhook").addEventListener("click", async () => 
   const out = document.getElementById("settingsTestOut");
   if (!url) {
     out.className = "status-banner status-err";
-    out.textContent = "Nejprve vložte URL nasazeného Google Apps Scriptu (končící na /exec).";
+    out.textContent = "First enter the deployed Google Apps Script Web App URL (ending with /exec).";
     return;
   }
   out.className = "status-banner status-info";
-  out.innerHTML = `<span class="spinner"></span> Testuji připojení k Google Apps Scriptu...`;
+  out.innerHTML = `<span class="spinner"></span> Testing connection to Google Apps Script...`;
   try {
     const qs = new URLSearchParams({ action: "status", token });
     const resp = await fetch(`${url}?${qs.toString()}`);
     const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || "Neplatná odpověď");
+    if (!data.ok) throw new Error(data.error || "Invalid response");
     settings.webhookUrl = url;
     settings.token = token;
     settings.curator = document.getElementById("cfgCurator").value.trim();
@@ -3117,10 +3117,10 @@ document.getElementById("btnTestWebhook").addEventListener("click", async () => 
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
     saveSettings();
     out.className = "status-banner status-ok";
-    out.innerHTML = `✓ Připojeno! <a href="${escHtml(data.slides_url)}" target="_blank" rel="noopener">Slides ↗</a> · <a href="${escHtml(data.spreadsheet_url)}" target="_blank" rel="noopener">Sheets (${data.rows} řádků) ↗</a>`;
+    out.innerHTML = `✓ Connected! <a href="${escHtml(data.slides_url)}" target="_blank" rel="noopener">Slides ↗</a> · <a href="${escHtml(data.spreadsheet_url)}" target="_blank" rel="noopener">Sheets (${data.rows} rows) ↗</a>`;
   } catch (err) {
     out.className = "status-banner status-err";
-    out.textContent = "Chyba připojení: " + err.message;
+    out.textContent = "Connection error: " + err.message;
   }
 });
 

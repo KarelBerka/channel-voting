@@ -1,9 +1,9 @@
 """
-Dávková synchronizace exportovaných kurátorských záznamů z ChannelsDB 2DProts Curator
-(`channelsdb_curation_labels.json` nebo `.jsonl`) do Google Slides pomocí `gslides` CLI
-(přes Antigravity plugin) — volitelná alternativa k živému Google Apps Script webhooku.
+Batch sync of exported curation records from ChannelsDB 2DProts Curator
+(`channelsdb_curation_labels.json` or `.jsonl`) to Google Slides using `gslides` CLI
+(via Antigravity plugin) — an optional alternative to the live Google Apps Script webhook.
 
-Použití (v Antigravity prostředí, kde je `gslides` na PATH):
+Usage (in an Antigravity environment where `gslides` is on PATH):
     python sync_to_gslides.py --input channelsdb_curation_labels.json \
         --presentation-id 19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA
 """
@@ -20,9 +20,9 @@ from typing import Any, Dict, List
 DEFAULT_PRESENTATION_ID = "19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA"
 
 VERDICT_META = {
-    "true_tunnel": ("✓ SKUTEČNÝ TUNEL", "#059669"),
-    "uncertain": ("? NEJISTÝ / OVĚŘIT", "#D97706"),
-    "artifact": ("✕ ARTEFAKT", "#DC2626"),
+    "true_tunnel": ("✓ TRUE TUNNEL", "#059669"),
+    "uncertain": ("? UNCERTAIN / VERIFY", "#D97706"),
+    "artifact": ("✕ ARTIFACT", "#DC2626"),
 }
 
 
@@ -43,7 +43,7 @@ def build_batch_ops(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     for idx, rec in enumerate(records, 1):
         sid = f"CDB_SLIDE_{idx}"
         verdict = rec.get("verdict", "")
-        v_label, v_bg = VERDICT_META.get(verdict, ("• POZNÁMKA", "#475569"))
+        v_label, v_bg = VERDICT_META.get(verdict, ("• NOTE", "#475569"))
         entry_id = str(rec.get("entry_id", "")).upper()
         gene = rec.get("gene", "")
         unp = rec.get("uniprot_id") or ""
@@ -54,19 +54,19 @@ def build_batch_ops(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         flags = rec.get("flags", [])
         if isinstance(flags, str):
             flags = [f for f in flags.split(";") if f]
-        t_label = rec.get("tunnel_label") or rec.get("existing_cdb_name") or "(bez vlastního názvu)"
-        desc = rec.get("description") or "Bez textového popisku."
+        t_label = rec.get("tunnel_label") or rec.get("existing_cdb_name") or "(untitled)"
+        desc = rec.get("description") or "No description provided."
         mem_txt = (
-            f"Ano (±{rec.get('z_half_A', '')} Å, {rec.get('exit_class', '')})"
+            f"Yes (±{rec.get('z_half_A', '')} Å, {rec.get('exit_class', '')})"
             if rec.get("is_membrane")
-            else "Rozpustný / PCA"
+            else "Soluble / PCA"
         )
         props_txt = "\n".join([
-            f"Délka: {rec.get('length_A', '')} Å   |   Bottleneck: {rec.get('min_radius_A', '')} Å (free {rec.get('min_free_radius_A', '')} Å)",
+            f"Length: {rec.get('length_A', '')} Å   |   Bottleneck: {rec.get('min_radius_A', '')} Å (free {rec.get('min_free_radius_A', '')} Å)",
             f"Max R: {rec.get('max_radius_A', '')} Å   |   Straightness: {rec.get('straightness', '')}   |   BN ratio: {rec.get('bottleneck_ratio', '')}",
             f"Hydropathy: {rec.get('hydropathy', '')}   |   Charge: {rec.get('charge', '')}   |   Polarity: {rec.get('polarity', '')}",
-            f"Membrána: {mem_txt}",
-            f"Lemující SSE: {rec.get('lining_sses', '—')} ({rec.get('n_lining_residues', 0)} reziduí)",
+            f"Membrane: {mem_txt}",
+            f"Lining SSEs: {rec.get('lining_sses', '—')} ({rec.get('n_lining_residues', 0)} residues)",
         ])
         notes = "\n".join([
             f"[CDB_KEY:{rec.get('record_key', '')}]",
@@ -84,10 +84,10 @@ def build_batch_ops(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             {"op": "add-textbox", "slide": sid, "text": header, "x": 18, "y": 6, "width": 515, "height": 22, "font_size": 13, "bold": True, "color": "#F8FAFC", "font_family": "Roboto"},
             {"op": "add-textbox", "slide": sid, "text": sub, "x": 18, "y": 27, "width": 515, "height": 16, "font_size": 8.5, "color": "#CBD5E1", "font_family": "Roboto"},
             {"op": "add-textbox", "slide": sid, "text": v_label, "x": 542, "y": 10, "width": 162, "height": 28, "font_size": 10, "bold": True, "color": "#FFFFFF", "background_color": v_bg, "alignment": "center", "content_alignment": "MIDDLE", "font_family": "Roboto"},
-            {"op": "add-textbox", "slide": sid, "text": f"POPISEK TUNELU\n{t_label}\n\n{desc[:500]}\n\nPříznaky: {' · '.join(flags) if flags else 'žádné'}", "x": 24, "y": 66, "width": 396, "height": 274, "font_size": 11, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto", "line_spacing": 135},
-            {"op": "add-textbox", "slide": sid, "text": f"RYSY A GEOMETRIE\n\n{props_txt}", "x": 436, "y": 66, "width": 260, "height": 274, "font_size": 9.5, "color": "#1E293B", "background_color": "#F1F5F9", "font_family": "Roboto Mono", "line_spacing": 140},
+            {"op": "add-textbox", "slide": sid, "text": f"TUNNEL DESCRIPTION\n{t_label}\n\n{desc[:500]}\n\nFlags: {' · '.join(flags) if flags else 'none'}", "x": 24, "y": 66, "width": 396, "height": 274, "font_size": 11, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto", "line_spacing": 135},
+            {"op": "add-textbox", "slide": sid, "text": f"FEATURES & GEOMETRY\n\n{props_txt}", "x": 436, "y": 66, "width": 260, "height": 274, "font_size": 9.5, "color": "#1E293B", "background_color": "#F1F5F9", "font_family": "Roboto Mono", "line_spacing": 140},
             {"op": "add-textbox", "slide": sid, "text": f"ChannelsDB 2.0: {rec.get('channelsdb_url', '')}", "x": 24, "y": 356, "width": 440, "height": 24, "font_size": 8.5, "color": "#0284C7", "font_family": "Roboto", "link": rec.get("channelsdb_url", "")},
-            {"op": "add-textbox", "slide": sid, "text": f"Kurátor: {rec.get('curator') or 'neuvedeno'} · {str(rec.get('updated_at', ''))[:19]}", "x": 470, "y": 356, "width": 226, "height": 24, "font_size": 8, "color": "#64748B", "alignment": "right", "font_family": "Roboto"},
+            {"op": "add-textbox", "slide": sid, "text": f"Curator: {rec.get('curator') or 'not specified'} · {str(rec.get('updated_at', ''))[:19]}", "x": 470, "y": 356, "width": 226, "height": 24, "font_size": 8, "color": "#64748B", "alignment": "right", "font_family": "Roboto"},
             {"op": "set-notes", "slide": sid, "text": notes},
         ])
     return ops

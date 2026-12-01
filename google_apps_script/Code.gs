@@ -1,39 +1,39 @@
 /**
  * ChannelsDB 2DProts Curator — Google Apps Script Webhook (Slides + Sheets)
  * =========================================================================
- * Přijímá POST požadavky (Content-Type: text/plain;charset=utf-8) z čistě
- * statické webové aplikace ChannelsDB 2DProts Curator a ukládá každé
- * kurátorské hodnocení tunelu současně do:
- *   1) Google Slides (vizuální slide s 2DProts PNG, popiskem, verdiktem,
- *      příznaky, fyzikálně-chemickými vlastnostmi a odkazem na ChannelsDB;
- *      opakované uložení stejného tunelu aktualizuje původní slide na místě).
- *   2) Google Sheets (strukturovaná tabulka 1 řádek = 1 tunel pro filtrování
- *      a trénink ML filtru; opakované uložení aktualizuje stávající řádek).
+ * Accepts POST requests (Content-Type: text/plain;charset=utf-8) from the
+ * purely static ChannelsDB 2DProts Curator web app and saves each tunnel
+ * curation record simultaneously to:
+ *   1) Google Slides (visual slide with 2DProts/Mol* PNG, label, verdict,
+ *      flags, physicochemical properties, and ChannelsDB link;
+ *      repeated saves of the same tunnel update the original slide in place).
+ *   2) Google Sheets (structured table, 1 row = 1 tunnel, for filtering
+ *      and ML filter training; repeated saves update the existing row).
  *
- * Rychlé nasazení (cca 2 minuty):
- *   1. Otevřete https://script.google.com → „Nový projekt“.
- *   2. Vložte celý tento soubor do Code.gs a uložte (Ctrl+S).
- *   3. (Volitelně) nastavte SECRET_TOKEN pro ochranu zápisu.
- *   4. Klikněte na „Nasadit“ → „Nové nasazení“ → typ „Webová aplikace“:
- *        - Spustit jako: Já (váš Google účet)
- *        - Kdo má přístup: Kdokoli
- *   5. Schvalte oprávnění pro Google Slides a Google Sheets.
- *   6. Zkopírujte výslednou URL (končí na /exec) a vložte ji v aplikaci
- *      ChannelsDB Curator do nastavení „Google Webhook“.
+ * Quick deployment (~2 minutes):
+ *   1. Open https://script.google.com -> "New project".
+ *   2. Paste this entire file into Code.gs and save (Ctrl+S).
+ *   3. (Optional) set SECRET_TOKEN to protect write access.
+ *   4. Click "Deploy" -> "New deployment" -> type "Web app":
+ *        - Execute as: Me (your Google account)
+ *        - Who has access: Anyone
+ *   5. Authorize permissions for Google Slides and Google Sheets.
+ *   6. Copy the resulting URL (ending in /exec) and paste it into the
+ *      ChannelsDB Curator app under "Google Slides & Sheets" settings.
  */
 
 const CONFIG = {
-  // Předvyplněná prezentace vytvořená přes Antigravity (ponechte nebo změňte na vlastní ID):
+  // Preconfigured presentation created via Antigravity (keep or replace with your own ID):
   SLIDES_ID: "19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA",
 
-  // Ponechte prázdné "" pro automatické vytvoření nové tabulky v Google Drive při prvním uložení,
-  // nebo vložte ID vlastní existující Google Sheets tabulky:
+  // Leave empty "" to automatically create a new spreadsheet in Google Drive on first save,
+  // or paste the ID of your existing Google Sheets spreadsheet:
   SPREADSHEET_ID: "",
 
-  // Název listu v Google Sheets:
+  // Sheet tab name in Google Sheets:
   SHEET_NAME: "ChannelsDB_Curation",
 
-  // Volitelné heslo / token (musí se shodovat s polem „Webhook token“ v aplikaci; "" = bez kontroly):
+  // Optional secret token (must match the "Optional Webhook token" field in the app; "" = disabled):
   SECRET_TOKEN: "",
 };
 
@@ -97,7 +97,7 @@ function getOrCreateSpreadsheet_() {
     }
   }
   if (!ss) {
-    ss = SpreadsheetApp.create("ChannelsDB 2DProts — Kurátorská tabulka tunelů");
+    ss = SpreadsheetApp.create("ChannelsDB 2DProts — Tunnel Curation Table");
     ssId = ss.getId();
     props.setProperty("AUTO_SPREADSHEET_ID", ssId);
   }
@@ -137,7 +137,7 @@ function getOrCreatePresentation_() {
     }
   }
   if (!pres) {
-    pres = SlidesApp.create("ChannelsDB 2DProts — Kurace tunelů a artefaktů");
+    pres = SlidesApp.create("ChannelsDB 2DProts — Tunnel & Artifact Curation");
     presId = pres.getId();
     props.setProperty("AUTO_SLIDES_ID", presId);
   }
@@ -147,13 +147,13 @@ function getOrCreatePresentation_() {
 function verdictMeta_(verdict) {
   switch (verdict) {
     case "true_tunnel":
-      return { label: "✓ SKUTEČNÝ TUNEL", bg: "#059669", fg: "#FFFFFF", rowBg: "#ECFDF5" };
+      return { label: "✓ TRUE TUNNEL", bg: "#059669", fg: "#FFFFFF", rowBg: "#ECFDF5" };
     case "uncertain":
-      return { label: "? NEJISTÝ / OVĚŘIT", bg: "#D97706", fg: "#FFFFFF", rowBg: "#FFFBEB" };
+      return { label: "? UNCERTAIN / VERIFY", bg: "#D97706", fg: "#FFFFFF", rowBg: "#FFFBEB" };
     case "artifact":
-      return { label: "✕ ARTEFAKT", bg: "#DC2626", fg: "#FFFFFF", rowBg: "#FEF2F2" };
+      return { label: "✕ ARTIFACT", bg: "#DC2626", fg: "#FFFFFF", rowBg: "#FEF2F2" };
     default:
-      return { label: "• POZNÁMKA", bg: "#475569", fg: "#FFFFFF", rowBg: "#F8FAFC" };
+      return { label: "• NOTE", bg: "#475569", fg: "#FFFFFF", rowBg: "#F8FAFC" };
   }
 }
 
@@ -172,7 +172,7 @@ function upsertSlide_(pres, payload) {
 
   const updatedExisting = Boolean(targetSlide);
   if (targetSlide) {
-    // Smazat prvky jen na tomto existujícím kurátorském slidu a překreslit aktuální data
+    // Remove elements only on this existing curation slide and redraw current data
     const elems = targetSlide.getPageElements();
     for (let i = 0; i < elems.length; i++) {
       elems[i].remove();
@@ -184,7 +184,7 @@ function upsertSlide_(pres, payload) {
   const vm = verdictMeta_(payload.verdict);
   targetSlide.getBackground().setSolidFill("#F8FAFC");
 
-  // Horní barevná lišta (720 x 405 pt je standardní 16:9 slide)
+  // Top header bar (720 x 405 pt is standard 16:9 slide)
   const topBar = targetSlide.insertShape(SlidesApp.ShapeType.RECTANGLE, 0, 0, 720, 48);
   topBar.getFill().setSolidFill("#0F172A");
   topBar.getBorder().setTransparent();
@@ -193,7 +193,7 @@ function upsertSlide_(pres, payload) {
   accentLine.getFill().setSolidFill(vm.bg);
   accentLine.getBorder().setTransparent();
 
-  // Nadpis v horní liště
+  // Header title
   const headerTitle =
     String(payload.entry_id || "").toUpperCase() +
     (payload.gene ? " (" + payload.gene + ")" : "") +
@@ -205,7 +205,7 @@ function upsertSlide_(pres, payload) {
   const subBox = targetSlide.insertTextBox(subTitle, 18, 27, 515, 16);
   subBox.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8.5).setForegroundColor("#CBD5E1");
 
-  // Badge verdiktu vpravo nahoře
+  // Verdict badge (top right)
   const badge = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 542, 10, 162, 28);
   badge.getFill().setSolidFill(vm.bg);
   badge.getBorder().setTransparent();
@@ -214,7 +214,7 @@ function upsertSlide_(pres, payload) {
   badge.getText().getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER);
   badge.getText().getTextStyle().setFontFamily("Roboto").setFontSize(10).setBold(true).setForegroundColor(vm.fg);
 
-  // Levá část: 2DProts PNG obrázek (vygenerovaný z <svg> -> <canvas> v prohlížeči)
+  // Left panel: 2DProts / Mol* PNG image (rendered from <svg>/<canvas> in browser)
   const imgFrame = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 16, 62, 422, 286);
   imgFrame.getFill().setSolidFill("#FFFFFF");
   imgFrame.getBorder().getLineFill().setSolidFill("#CBD5E1");
@@ -226,53 +226,53 @@ function upsertSlide_(pres, payload) {
       const blob = Utilities.newBlob(Utilities.base64Decode(b64), "image/png", payload.record_key + ".png");
       targetSlide.insertImage(blob, 20, 66, 414, 278);
     } catch (imgErr) {
-      const errBox = targetSlide.insertTextBox("2DProts náhled nelze dekódovat: " + imgErr, 28, 180, 390, 40);
+      const errBox = targetSlide.insertTextBox("Failed to decode preview PNG: " + imgErr, 28, 180, 390, 40);
       errBox.getText().getTextStyle().setFontSize(10).setForegroundColor("#DC2626");
     }
   }
 
-  // Pravý horní panel: Kurátorský popisek tunelu & příznaky
+  // Top-right panel: Curation tunnel label & flags
   const descCard = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 450, 62, 254, 174);
   descCard.getFill().setSolidFill("#FFFFFF");
   descCard.getBorder().getLineFill().setSolidFill("#CBD5E1");
   descCard.getBorder().setWeight(1);
 
-  const labelHeading = targetSlide.insertTextBox("POPISEK TUNELU A PŘÍZNAKY", 460, 69, 234, 16);
+  const labelHeading = targetSlide.insertTextBox("TUNNEL DESCRIPTION & FLAGS", 460, 69, 234, 16);
   labelHeading.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8.5).setBold(true).setForegroundColor("#0284C7");
 
-  const tunnelNameText = payload.tunnel_label || payload.existing_cdb_name || "(bez vlastního názvu)";
+  const tunnelNameText = payload.tunnel_label || payload.existing_cdb_name || "(untitled)";
   const tNameBox = targetSlide.insertTextBox(tunnelNameText, 460, 86, 234, 24);
   tNameBox.getText().getTextStyle().setFontFamily("Roboto").setFontSize(12).setBold(true).setForegroundColor("#0F172A");
 
-  const descText = payload.description || "Bez textového popisku.";
+  const descText = payload.description || "No description provided.";
   const dBox = targetSlide.insertTextBox(descText.slice(0, 340), 460, 111, 234, 72);
   dBox.getText().getTextStyle().setFontFamily("Roboto").setFontSize(9.5).setForegroundColor("#334155");
 
   const flagsArr = Array.isArray(payload.flags) ? payload.flags : String(payload.flags || "").split(";").filter(Boolean);
-  const flagsLine = "Příznaky: " + (flagsArr.length ? flagsArr.join(" · ") : "žádné");
+  const flagsLine = "Flags: " + (flagsArr.length ? flagsArr.join(" · ") : "none");
   const flBox = targetSlide.insertTextBox(flagsLine, 460, 186, 234, 44);
   flBox.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8.5).setBold(true).setForegroundColor("#475569");
 
-  // Pravý dolní panel: Geometrie & fyzikálně-chemické rysy
+  // Bottom-right panel: Geometry & physicochemical properties
   const propCard = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 450, 244, 254, 104);
   propCard.getFill().setSolidFill("#F1F5F9");
   propCard.getBorder().getLineFill().setSolidFill("#CBD5E1");
   propCard.getBorder().setWeight(1);
 
-  const propHeading = targetSlide.insertTextBox("RYSY A GEOMETRIE TUNELU", 460, 250, 234, 15);
+  const propHeading = targetSlide.insertTextBox("TUNNEL FEATURES & GEOMETRY", 460, 250, 234, 15);
   propHeading.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8).setBold(true).setForegroundColor("#475569");
 
   const propLines = [
-    "Délka: " + payload.length_A + " Å   |   Bottleneck: " + payload.min_radius_A + " Å (free " + payload.min_free_radius_A + " Å)",
+    "Length: " + payload.length_A + " Å   |   Bottleneck: " + payload.min_radius_A + " Å (free " + payload.min_free_radius_A + " Å)",
     "Max R: " + payload.max_radius_A + " Å   |   Straightness: " + payload.straightness + "   |   BN ratio: " + payload.bottleneck_ratio,
     "Hydropathy: " + payload.hydropathy + "   |   Charge: " + payload.charge + "   |   Polarity: " + payload.polarity,
-    "Membrána: " + (payload.is_membrane ? "Ano (±" + payload.z_half_A + " Å, " + payload.exit_class + ")" : "Rozpustný / bez OPM"),
-    "Lemující SSE: " + (payload.lining_sses || "—") + "  (" + payload.n_lining_residues + " reziduí)",
+    "Membrane: " + (payload.is_membrane ? "Yes (±" + payload.z_half_A + " Å, " + payload.exit_class + ")" : "Soluble / no OPM"),
+    "Lining SSEs: " + (payload.lining_sses || "—") + "  (" + payload.n_lining_residues + " residues)",
   ].join("\n");
   const pBox = targetSlide.insertTextBox(propLines, 460, 266, 234, 78);
   pBox.getText().getTextStyle().setFontFamily("Roboto Mono").setFontSize(7.5).setForegroundColor("#1E293B");
 
-  // Spodní patička s odkazem do ChannelsDB 2.0 a jménem kurátora
+  // Footer with ChannelsDB 2.0 link and curator name
   const footerLeft = targetSlide.insertTextBox(
     "ChannelsDB 2.0: " + (payload.channelsdb_url || ""),
     16, 360, 440, 24
@@ -283,13 +283,13 @@ function upsertSlide_(pres, payload) {
   }
 
   const footerRight = targetSlide.insertTextBox(
-    "Kurátor: " + (payload.curator || "neuvedeno") + "  ·  " + (payload.updated_at || new Date().toISOString()).slice(0, 19).replace("T", " ") + " UTC",
+    "Curator: " + (payload.curator || "not specified") + "  ·  " + (payload.updated_at || new Date().toISOString()).slice(0, 19).replace("T", " ") + " UTC",
     460, 360, 244, 24
   );
   footerRight.getText().getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.END);
   footerRight.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8).setForegroundColor("#64748B");
 
-  // Poznámky prezentujícího (slouží i jako strojový klíč pro update-in-place)
+  // Speaker notes (also serves as machine-readable key for update-in-place)
   const speakerNotes = [
     keyMarker,
     "Entry: " + payload.entry_id + " (" + payload.source_db + ") | Channel: " + payload.channel_group + " #" + payload.channel_id,
@@ -354,7 +354,7 @@ function upsertSheetRow_(sheet, payload, slideUrl) {
   };
   const rowVals = SHEET_HEADERS.map(function (h) { return rowObj[h]; });
 
-  // Najít existující řádek podle record_key ve sloupci A
+  // Find existing row by record_key in column A
   const lastRow = sheet.getLastRow();
   let targetRow = -1;
   if (lastRow >= 2) {
