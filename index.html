@@ -1,0 +1,3164 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChannelsDB 2DProts + Mol* Curator — Celé ChannelsDB 2.0 + Google Slides &amp; Sheets</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.css" />
+  <script src="https://cdn.jsdelivr.net/npm/molstar@5.13.1/build/viewer/molstar.js" defer></script>
+  <style>
+    :root {
+      --bg: var(--background, #0b1120);
+      --surface: var(--card, #111827);
+      --surface-2: rgba(148, 163, 184, 0.08);
+      --fg: var(--foreground, #f1f5f9);
+      --muted: var(--muted-foreground, #94a3b8);
+      --bdr: var(--border, #263248);
+      --accent: var(--primary, #0ea5e9);
+      --accent-fg: var(--primary-foreground, #ffffff);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --bdr: #cbd5e1;
+      --accent: #0284c7;
+      --accent-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: var(--sans); font-size: 13px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: var(--fg); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* Top bar */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg); border-bottom: 1px solid var(--bdr);
+      padding: 8px 14px;
+    }
+    .hdr-row {
+      max-width: 1520px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 7px;
+      border: 1px solid var(--bdr); background: var(--surface); color: var(--fg);
+      cursor: pointer; font-size: 12px; font-weight: 500;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #fff; font-weight: 600; }
+    .btn-bad { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+    .btn-sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--bdr); background: var(--surface-2);
+    }
+
+    .inp, .sel, .txt {
+      background: var(--bg); border: 1px solid var(--bdr); border-radius: 7px;
+      padding: 5px 8px; font-size: 12px; color: var(--fg); outline: none;
+    }
+    .inp:focus, .sel:focus, .txt:focus { border-color: var(--accent); }
+    .txt { width: 100%; resize: vertical; min-height: 68px; line-height: 1.4; }
+
+    /* Main 3-column workbench */
+    .app-grid {
+      max-width: 1520px; margin: 0 auto; padding: 12px 14px;
+      display: grid; grid-template-columns: 270px minmax(0, 1fr) 370px; gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .app-grid { grid-template-columns: 250px minmax(0, 1fr); }
+      .col-curate { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      .app-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--bdr);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .card-hd {
+      padding: 8px 12px; border-bottom: 1px solid var(--bdr);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 600; font-size: 12px;
+    }
+    .card-bd { padding: 10px 12px; }
+
+    /* Left catalog column */
+    .search-row { display: flex; gap: 6px; }
+    .search-row .inp { flex: 1; min-width: 0; }
+    .preset-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .preset-chip {
+      padding: 2px 7px; border-radius: 5px; font-size: 11px; cursor: pointer;
+      border: 1px solid var(--bdr); background: var(--surface-2); color: var(--fg);
+    }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .entry-list {
+      max-height: 360px; overflow-y: auto; border-top: 1px solid var(--bdr);
+      margin-top: 8px; padding-top: 6px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .entry-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; border-radius: 6px; border: 1px solid transparent;
+      background: var(--surface-2); cursor: pointer; text-align: left; width: 100%;
+    }
+    .entry-item:hover { border-color: var(--accent); }
+    .entry-item.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.14); }
+    .entry-id { font-family: var(--mono); font-weight: 700; font-size: 12px; }
+    .entry-badges { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
+    .tiny-badge {
+      padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 600;
+      color: #fff; font-family: var(--mono);
+    }
+
+    /* Channel list inside center top/bottom */
+    .chan-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 6px; max-height: 180px; overflow-y: auto;
+    }
+    .chan-btn {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 6px 8px; border-radius: 7px; border: 1px solid var(--bdr);
+      background: var(--surface-2); cursor: pointer; text-align: left;
+    }
+    .chan-btn:hover { border-color: var(--accent); }
+    .chan-btn.active { border: 2px solid var(--accent); background: rgba(14, 165, 233, 0.12); }
+    .chan-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+    /* Split 2DProts + 3D Mol* viewport */
+    .viz-split {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--bdr); background: var(--bg);
+    }
+    .viz-split.mode-2d { grid-template-columns: 1fr; }
+    .viz-split.mode-3d { grid-template-columns: 1fr; }
+    @media (max-width: 1280px) {
+      .viz-split.mode-both { grid-template-columns: 1fr; }
+    }
+    .viz-pane { position: relative; min-width: 0; height: 420px; background: var(--bg); }
+    .viz-split.mode-both .viz-pane-2d { border-right: 1px solid var(--bdr); }
+    @media (max-width: 1280px) {
+      .viz-split.mode-both .viz-pane-2d { border-right: none; border-bottom: 1px solid var(--bdr); }
+    }
+    .viz-split.mode-3d .viz-pane-3d { height: 500px; }
+    .viz-pane-label {
+      position: absolute; top: 6px; left: 8px; z-index: 5;
+      padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+      background: rgba(15, 23, 42, 0.78); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.28);
+      pointer-events: none;
+    }
+    .molstar-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .molstar-wrap .msp-plugin { position: relative !important; width: 100% !important; height: 100% !important; }
+    .svg-stage { width: 100%; height: 100%; position: relative; background: var(--bg); }
+    .seg-grp { display: inline-flex; border: 1px solid var(--bdr); border-radius: 7px; overflow: hidden; }
+    .seg-btn {
+      padding: 3px 8px; font-size: 11px; font-weight: 600; border: none;
+      background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--bdr); }
+    .seg-btn.active { background: var(--accent); color: var(--accent-fg); }
+    .svg-controls {
+      padding: 7px 12px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px; font-size: 11.5px;
+      border-bottom: 1px solid var(--bdr); background: var(--surface-2);
+    }
+    .legend-row {
+      padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 10px;
+      font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--bdr);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Curation panel */
+    .verdict-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tag-group-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 8px 0 4px; }
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag-chip {
+      padding: 3px 7px; border-radius: 6px; font-size: 11px; cursor: pointer;
+      border: 1px solid var(--bdr); background: var(--bg); color: var(--muted);
+    }
+    .tag-chip:hover { color: var(--fg); border-color: var(--accent); }
+    .tag-chip.on-bio { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: var(--fg); font-weight: 600; }
+    .tag-chip.on-art { background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: var(--fg); font-weight: 600; }
+
+    .kv-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px;
+      font-family: var(--mono); font-size: 11px;
+    }
+    .field-lbl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 8px 0 3px; }
+    .sync-box {
+      margin-top: 10px; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid var(--bdr); background: var(--surface-2);
+    }
+
+    /* Drawer / Modal */
+    .drawer {
+      max-width: 1520px; margin: 10px auto 0; padding: 0 14px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--bdr); border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .tbl th, .tbl td { padding: 5px 8px; border-bottom: 1px solid var(--bdr); text-align: left; }
+    .tbl th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+
+    .status-banner {
+      padding: 6px 10px; border-radius: 7px; font-size: 11.5px; margin-top: 6px;
+      border: 1px solid var(--bdr); background: var(--bg);
+    }
+    .status-ok { border-color: rgba(16,185,129,0.5); color: #10b981; }
+    .status-err { border-color: rgba(239,68,68,0.5); color: #ef4444; }
+    .status-info { border-color: rgba(14,165,233,0.5); color: var(--accent); }
+    .spinner {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid var(--bdr); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    kbd {
+      padding: 1px 4px; border: 1px solid var(--bdr); border-radius: 4px;
+      font-family: var(--mono); font-size: 10px; background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-row">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>ChannelsDB 2DProts + Mol* Curator</h1>
+          <div class="brand-sub" id="catalogSub">Načítám živý katalog ChannelsDB 2.0 (85 344 struktur)...</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span id="hdrCounters" class="pill mono">Hodnoceno: 0</span>
+        <button id="btnLogToggle" class="btn">📋 Kurátorský log &amp; ML</button>
+        <button id="btnSyncAll" class="btn">☁ Sync neodeslané (<span id="unsyncedCount">0</span>)</button>
+        <button id="btnSettings" class="btn btn-primary">⚙ Google Slides &amp; Sheets</button>
+        <button id="btnExportCsv" class="btn">⬇ CSV</button>
+        <button id="btnExportJson" class="btn">⬇ JSON</button>
+        <label class="btn" title="Načíst uložené štítky ze souboru JSON nebo JSONL">
+          ⬆ Import
+          <input id="importFile" type="file" accept=".json,.jsonl" class="hidden" />
+        </label>
+        <button id="btnTheme" class="btn" title="Přepnout světlý / tmavý motiv">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Collapsible Curation Log + ML Separability Drawer -->
+  <section id="logDrawer" class="drawer hidden">
+    <div class="card">
+      <div class="card-hd">
+        <span>Kurátorský log všech vyhodnocených tunelů napříč ChannelsDB &amp; ML separabilita</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btnPullSheets" class="btn btn-sm">⬇ Načíst z Google Sheets</button>
+          <button id="btnCopyJson" class="btn btn-sm">📋 Kopírovat JSON</button>
+          <button id="btnClearLog" class="btn btn-sm" style="color:#ef4444;">Vymazat lokální log</button>
+          <button id="btnCloseLog" class="btn btn-sm">Zavřít ✕</button>
+        </div>
+      </div>
+      <div class="card-bd" id="logDrawerBody"></div>
+    </div>
+  </section>
+
+  <!-- Main 3-Column Workbench -->
+  <main class="app-grid">
+    <!-- LEFT: ChannelsDB 2.0 Full Catalog Browser -->
+    <aside class="card">
+      <div class="card-hd">
+        <span>Katalog ChannelsDB 2.0</span>
+        <span id="catBadge" class="pill mono">…</span>
+      </div>
+      <div class="card-bd">
+        <form id="jumpForm" class="search-row">
+          <input id="jumpInput" class="inp mono" placeholder="PDB (1tqn, 1j4n) nebo UniProt (P08684)" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Načíst</button>
+        </form>
+
+        <div class="preset-wrap" title="Rychlé ukázkové struktury z ChannelsDB 2.0">
+          <button class="preset-chip" data-src="pdb" data-id="1tqn">1tqn (CYP3A4)</button>
+          <button class="preset-chip" data-src="pdb" data-id="1j4n">1j4n (AQP1 TM)</button>
+          <button class="preset-chip" data-src="pdb" data-id="1bl8">1bl8 (KcsA TM)</button>
+          <button class="preset-chip" data-src="pdb" data-id="1rc2">1rc2 (GlpF TM)</button>
+          <button class="preset-chip" data-src="pdb" data-id="1og5">1og5 (CYP2C9)</button>
+          <button class="preset-chip" data-src="alphafill" data-id="P08684">AF:P08684</button>
+        </div>
+
+        <label class="field-lbl">Kategorie v celém ChannelsDB 2.0</label>
+        <select id="catFilter" class="sel" style="width:100%;">
+          <option value="all_pdb">Všechny PDB záznamy (55 243)</option>
+          <option value="reviewed">ReviewedChannels (kurátorované)</option>
+          <option value="tm_pores">TransmembranePores (TM póry)</option>
+          <option value="csa">CSATunnels (aktivní místa CSA)</option>
+          <option value="cofactor">CofactorTunnels (kofaktory)</option>
+          <option value="procognate">ProcognateTunnels (ligandy)</option>
+          <option value="alphafill">AlphaFill (30 101 AF modelů)</option>
+        </select>
+
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filtrovat ID..." />
+          <button id="btnRandQueue" class="btn btn-sm" title="Vybrat 25 náhodných struktur z vybrané kategorie">🎲 Fronta 25</button>
+        </div>
+
+        <div id="queueBar" class="hidden" style="margin-top:7px;padding:6px 8px;border-radius:6px;border:1px solid var(--bdr);background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
+          <button id="qPrev" class="btn btn-sm">◀</button>
+          <span id="qPos" class="mono">Fronta 1/25</span>
+          <button id="qNext" class="btn btn-sm">▶</button>
+          <button id="qExit" class="btn btn-sm" title="Zrušit náhodnou frontu">✕</button>
+        </div>
+
+        <div id="entryList" class="entry-list">
+          <div class="muted" style="padding:12px;text-align:center;">Načítám katalog...</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;" class="muted">
+          <span id="catPageInfo" class="mono">—</span>
+          <div style="display:flex;gap:4px;">
+            <button id="catPrev" class="btn btn-sm">◀</button>
+            <button id="catNext" class="btn btn-sm">▶</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Protein Header + Interactive 2DProts Viewer + Channel Picker -->
+    <section class="card" style="min-width:0;">
+      <div class="card-hd" style="flex-wrap:wrap;">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="entryTitle" style="font-size:14px;font-weight:700;">Vyberte strukturu z ChannelsDB 2.0</span>
+            <span id="membraneBadge" class="pill hidden"></span>
+          </div>
+          <div id="entrySubtitle" class="muted" style="font-size:11.5px;margin-top:2px;">Zadejte libovolné PDB ID / UniProt ID vlevo nebo klikněte na ukázkovou strukturu.</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="seg-grp" title="Přepnout rozvržení 2DProts a 3D Mol*">
+            <button id="vizBoth" class="seg-btn active" data-viz="both">2D + 3D</button>
+            <button id="viz2d" class="seg-btn" data-viz="2d">2DProts</button>
+            <button id="viz3d" class="seg-btn" data-viz="3d">3D Mol*</button>
+          </div>
+          <a id="cdbExtLink" href="https://channelsdb2.biodata.ceitec.cz/" target="_blank" rel="noopener" class="btn btn-sm">↗ ChannelsDB 2.0</a>
+          <button id="btnDlSvg" class="btn btn-sm" disabled>⬇ SVG</button>
+          <button id="btnDlPng" class="btn btn-sm" disabled>⬇ 2D PNG</button>
+          <button id="btnDl3dPng" class="btn btn-sm" disabled>📸 3D PNG</button>
+        </div>
+      </div>
+
+      <div id="loadStatus" class="hidden" style="padding:8px 12px;border-bottom:1px solid var(--bdr);font-size:12px;display:flex;align-items:center;gap:8px;">
+        <span class="spinner"></span><span id="loadStatusText">Načítám data...</span>
+      </div>
+
+      <div id="vizSplit" class="viz-split mode-both">
+        <div id="pane2d" class="viz-pane viz-pane-2d">
+          <span class="viz-pane-label">2DProts</span>
+          <div id="svgStage" class="svg-stage">
+            <div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:24px;text-align:center;">
+              Připraveno pro celé ChannelsDB 2.0 (55 243 PDB + 30 101 AlphaFill). Načítám výchozí ukázku...
+            </div>
+          </div>
+        </div>
+        <div id="pane3d" class="viz-pane viz-pane-3d">
+          <span class="viz-pane-label">3D Mol*</span>
+          <div class="molstar-wrap">
+            <div id="molstarHost" style="width:100%;height:100%;"></div>
+            <div id="molstarOverlay" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:16px;text-align:center;font-size:12px;pointer-events:none;background:rgba(11,17,32,0.55);">
+              Inicializuji 3D Mol*...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="svg-controls">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="muted">Azimut φ:</span>
+          <input id="phiSlider" type="range" min="0" max="360" step="5" value="0" style="width:130px;accent-color:var(--accent);" />
+          <span id="phiVal" class="mono" style="width:34px;">0°</span>
+          <button id="btnResetPhi" class="btn btn-sm">Optimální [R]</button>
+          <button id="btnFocus3d" class="btn btn-sm" title="Přiblížit 3D Mol* kameru na vybraný tunel">🎯 Fokus 3D</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="chkFocus" type="checkbox" checked /> TM / Lining [F]
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="chkOthers" type="checkbox" checked /> Ostatní tunely
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="chkMolLining" type="checkbox" checked /> Lemující 3D
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="chkMolMembrane" type="checkbox" checked /> Membrána 3D
+          </label>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#1b9e77;display:inline-block;"></span>TM / α-helix</span>
+        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#0f766e;border:1.5px solid #facc15;display:inline-block;"></span>Lemující SSE</span>
+        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#60a5fa;display:inline-block;"></span>β-strand</span>
+        <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:rgba(245,158,11,0.35);border:1px dashed #d97706;display:inline-block;"></span>Membrána (±z_half)</span>
+        <span class="legend-item"><span style="width:8px;height:8px;transform:rotate(45deg);background:#fef08a;border:1px solid #0f172a;display:inline-block;"></span>Origin</span>
+        <span class="legend-item"><span style="width:9px;height:9px;border-radius:999px;border:1.5px dashed #ef4444;display:inline-block;"></span>Bottleneck</span>
+      </div>
+
+      <div class="card-bd">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <span style="font-weight:600;font-size:12px;">Kanály a tunely v této struktuře (<span id="chanCount" class="mono">0</span>)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="groupFilter" class="sel" style="padding:2px 6px;font-size:11px;">
+              <option value="all">Všechny skupiny</option>
+            </select>
+            <button id="btnPrevChan" class="btn btn-sm" title="Předchozí kanál [↑]">▲</button>
+            <button id="btnNextChan" class="btn btn-sm" title="Další kanál [↓]">▼</button>
+          </div>
+        </div>
+        <div id="chanGrid" class="chan-grid"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Tunnel Curation Form + Properties + Direct Google Slides & Sheets Sync -->
+    <aside class="card col-curate">
+      <div class="card-hd">
+        <span>Kurace tunelu → GSlides + GSheets</span>
+        <span id="curChanBadge" class="pill mono">—</span>
+      </div>
+      <div class="card-bd">
+        <div id="existingCdbBox" class="hidden" style="padding:6px 8px;border-radius:7px;border:1px solid var(--bdr);background:var(--surface-2);margin-bottom:8px;font-size:11.5px;"></div>
+
+        <label class="field-lbl" style="margin-top:0;">Verdikt (klávesy <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</label>
+        <div class="verdict-row">
+          <button id="vTrue" class="btn" data-verdict="true_tunnel">✓ Skutečný</button>
+          <button id="vUnc" class="btn" data-verdict="uncertain">? Nejistý</button>
+          <button id="vArt" class="btn" data-verdict="artifact">✕ Artefakt</button>
+        </div>
+
+        <label class="field-lbl" for="tunnelLabelInp">Název / popisek tunelu (do titulku slidu i Sheets)</label>
+        <input id="tunnelLabelInp" class="inp" style="width:100%;" placeholder="např. Hlavní substrátový tunel 2a / Povrchová rýha..." />
+
+        <label class="field-lbl" for="tunnelDescInp">Podrobný komentář a pozorování</label>
+        <textarea id="tunnelDescInp" class="txt" placeholder="Jak tunel vidíte: kudy vstupuje, jaká rezidua tvoří bránu, biologická role nebo důvod zamítnutí jako artefakt..."></textarea>
+
+        <div class="tag-group-title">Biologické / funkční příznaky</div>
+        <div id="bioTagsWrap" class="tags-wrap"></div>
+
+        <div class="tag-group-title">Příznaky artefaktu / kvality</div>
+        <div id="artTagsWrap" class="tags-wrap"></div>
+
+        <div class="sync-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11.5px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input id="tgtSlides" type="checkbox" checked /> Google Slides
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input id="tgtSheets" type="checkbox" checked /> Google Sheets
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Automaticky odeslat na Google po zvolení verdiktu">
+              <input id="chkAutoSync" type="checkbox" /> Auto-sync
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;">
+            <span class="muted">Obrázek do slidu:</span>
+            <select id="slideImgMode" class="sel" style="padding:2px 6px;font-size:11px;">
+              <option value="both">2DProts + 3D Mol*</option>
+              <option value="2d">Pouze 2DProts</option>
+              <option value="3d">Pouze 3D Mol*</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="btnSaveGoogle" class="btn btn-primary" style="flex:1;justify-content:center;">☁ Uložit do GSlides + GSheets [Ctrl+S]</button>
+          </div>
+          <div id="syncStatusBox" class="status-banner hidden"></div>
+        </div>
+
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:600;font-size:11.5px;">Profil poloměru R(D)</span>
+            <span id="sparkMeta" class="mono muted" style="font-size:10.5px;">—</span>
+          </div>
+          <div id="sparkHost" style="height:74px;background:var(--bg);border:1px solid var(--bdr);border-radius:7px;overflow:hidden;"></div>
+        </div>
+
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr);">
+          <div style="font-weight:600;font-size:11.5px;margin-bottom:5px;">Geometrie &amp; fyzikálně-chemické rysy</div>
+          <div id="propsGrid" class="kv-grid"></div>
+          <div id="liningSseLine" class="muted" style="font-size:11px;margin-top:5px;"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Settings & Google Apps Script Setup Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="card-hd">
+        <span>⚙ Nastavení Google Slides &amp; Google Sheets (Apps Script Webhook)</span>
+        <button id="btnCloseSettings" class="btn btn-sm">Zavřít ✕</button>
+      </div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--bdr);font-size:12px;">
+          <strong>Připravená prezentace Google Slides:</strong><br/>
+          <a id="slidesDeckLink" href="https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit" target="_blank" rel="noopener">
+            https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit ↗
+          </a>
+          <div id="sheetsLinkRow" class="muted" style="margin-top:4px;font-size:11.5px;">Google Sheets tabulka se vytvoří automaticky při prvním připojení Apps Scriptu (nebo vložte vlastní ID v <code>Code.gs</code>).</div>
+        </div>
+
+        <div>
+          <label class="field-lbl" for="cfgWebhookUrl" style="margin-top:0;">Google Apps Script Web App URL (končí na <code>/exec</code>)</label>
+          <input id="cfgWebhookUrl" class="inp mono" style="width:100%;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="field-lbl" for="cfgCurator" style="margin-top:0;">Jméno kurátora / ORCID</label>
+            <input id="cfgCurator" class="inp" style="width:100%;" placeholder="např. Karel Berka" />
+          </div>
+          <div>
+            <label class="field-lbl" for="cfgToken" style="margin-top:0;">Volitelný Webhook token (pokud nastaven v Code.gs)</label>
+            <input id="cfgToken" class="inp mono" style="width:100%;" placeholder="(volitelné)" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnSaveSettings" class="btn btn-primary">Uložit nastavení</button>
+          <button id="btnTestWebhook" class="btn">🔌 Otestovat připojení</button>
+        </div>
+        <div id="settingsTestOut" class="status-banner hidden"></div>
+
+        <details style="border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;background:var(--bg);">
+          <summary style="cursor:pointer;font-weight:600;font-size:12px;">📖 Návod: 2minutové nasazení Google Apps Script webhooku (Code.gs)</summary>
+          <ol style="margin:8px 0 4px 18px;padding:0;font-size:12px;line-height:1.6;">
+            <li>Otevřete <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> pod svým Google účtem a klikněte na <strong>Nový projekt</strong>.</li>
+            <li>Zkopírujte soubor <code>google_apps_script/Code.gs</code> z repozitáře (ID vaší prezentace Slides je tam již předvyplněné) a vložte jej do <code>Code.gs</code>.</li>
+            <li>Klikněte na <strong>Nasadit → Nové nasazení → Webová aplikace</strong>, zvolte <em>Spustit jako: Já</em> a <em>Kdo má přístup: Kdokoli</em>, a potvrďte oprávnění pro Slides &amp; Sheets.</li>
+            <li>Zkopírujte výslednou URL (<code>https://script.google.com/macros/s/.../exec</code>), vložte ji výše a klikněte na <strong>Otestovat připojení</strong>.</li>
+            <li><strong>Bez webhooku?</strong> Všechna hodnocení se ukládají lokálně do prohlížeče; tlačítkem <strong>⬇ JSON</strong> je můžete kdykoli exportovat a nechat Antigravity jedním příkazem nahrát do Google Slides.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+// ============================================================================
+// Constants & Configuration
+// ============================================================================
+const CDB_API = "https://channelsdb2.biodata.ceitec.cz/api";
+const PDBE_API = "https://www.ebi.ac.uk/pdbe/api";
+const PDBE_MS = "https://www.ebi.ac.uk/pdbe/model-server/v1";
+const OPM_BASE = "https://opm-assets.storage.googleapis.com/pdb";
+const AF_API = "https://alphafold.ebi.ac.uk/api/prediction";
+const TMAF_BASE = "https://tmalphafold.ttk.hu/api/tmdet";
+const DEFAULT_SLIDES_URL = "https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit";
+
+const STORE_REVIEWS = "channelsdb_2dprots_curator_reviews_v1";
+const STORE_SETTINGS = "channelsdb_2dprots_curator_settings_v1";
+
+const PDB_GROUPS = [
+  "CSATunnels_MOLE",
+  "CSATunnels_Caver",
+  "ReviewedChannels_MOLE",
+  "ReviewedChannels_Caver",
+  "CofactorTunnels_MOLE",
+  "CofactorTunnels_Caver",
+  "TransmembranePores_MOLE",
+  "TransmembranePores_Caver",
+  "ProcognateTunnels_MOLE",
+  "ProcognateTunnels_Caver",
+];
+
+const GROUP_META = {
+  ReviewedChannels_MOLE:    { short: "Reviewed (MOLE)",  color: "#10b981", tag: "REV" },
+  ReviewedChannels_Caver:   { short: "Reviewed (Caver)", color: "#059669", tag: "REV" },
+  TransmembranePores_MOLE:  { short: "TM Pore (MOLE)",   color: "#f97316", tag: "TMP" },
+  TransmembranePores_Caver: { short: "TM Pore (Caver)",  color: "#ea580c", tag: "TMP" },
+  CSATunnels_MOLE:          { short: "CSA (MOLE)",       color: "#0ea5e9", tag: "CSA" },
+  CSATunnels_Caver:         { short: "CSA (Caver)",      color: "#0284c7", tag: "CSA" },
+  CofactorTunnels_MOLE:     { short: "Cofactor (MOLE)",  color: "#a855f7", tag: "COF" },
+  CofactorTunnels_Caver:    { short: "Cofactor (Caver)", color: "#9333ea", tag: "COF" },
+  ProcognateTunnels_MOLE:   { short: "Procognate (M)",   color: "#ec4899", tag: "PRO" },
+  ProcognateTunnels_Caver:  { short: "Procognate (C)",   color: "#db2777", tag: "PRO" },
+  AlphaFillTunnels_MOLE:    { short: "AlphaFill (MOLE)", color: "#eab308", tag: "AF"  },
+  AlphaFillTunnels_Caver:   { short: "AlphaFill (Caver)",color: "#ca8a04", tag: "AF"  },
+};
+
+const BIO_FLAGS = [
+  { id: "substrate_access",  label: "Přístup substrátu" },
+  { id: "product_egress",    label: "Výstup produktu" },
+  { id: "solvent_water",     label: "Voda / solvent" },
+  { id: "membrane_access",   label: "Membránový přístup" },
+  { id: "ion_pore",          label: "Iontový / TM pór" },
+  { id: "gating_bottleneck", label: "Bránové zúžení" },
+  { id: "gold_positive",     label: "Učebnicový tunel" },
+];
+
+const ART_FLAGS = [
+  { id: "surface_groove",    label: "Povrchová rýha" },
+  { id: "disordered_loop",   label: "Nízké pLDDT / smyčka" },
+  { id: "wrong_origin",      label: "Špatný origin" },
+  { id: "too_short",         label: "Příliš krátký" },
+  { id: "duplicate_branch",  label: "Duplicitní větev" },
+  { id: "membrane_artifact", label: "Membránový artefakt" },
+  { id: "crystal_contact",   label: "Krystalový artefakt" },
+];
+
+// ============================================================================
+// Application State
+// ============================================================================
+let catalog = null; // { PDB: {...}, AlphaFill: {...} }
+let filteredEntries = [];
+let catPage = 0;
+const CAT_PAGE_SIZE = 40;
+let randomQueue = null; // [{src, id, counts}]
+let queueIdx = 0;
+
+let currentEntry = null; // loaded protein + SSEs + membrane + channels
+let currentGroupFilter = "all";
+let currentChanIdx = 0;
+let currentPhi = 0;
+let focusMode = true;
+let showOthers = true;
+let vizMode = "both"; // "both" | "2d" | "3d"
+let showMolLining = true;
+let showMolMembrane = true;
+let molViewer = null;
+let molInitPromise = null;
+let molLastEntryId = "";
+let molRenderSeq = 0;
+
+let reviews = {};
+let settings = {
+  webhookUrl: "",
+  curator: "",
+  token: "",
+  slidesUrl: DEFAULT_SLIDES_URL,
+  sheetsUrl: "",
+  autoSync: false,
+  theme: "dark",
+};
+
+try { reviews = JSON.parse(localStorage.getItem(STORE_REVIEWS) || "{}"); } catch (_) { reviews = {}; }
+try {
+  const savedCfg = JSON.parse(localStorage.getItem(STORE_SETTINGS) || "{}");
+  settings = Object.assign(settings, savedCfg);
+} catch (_) {}
+
+function saveReviews() {
+  try { localStorage.setItem(STORE_REVIEWS, JSON.stringify(reviews)); } catch (_) {}
+}
+function saveSettings() {
+  try { localStorage.setItem(STORE_SETTINGS, JSON.stringify(settings)); } catch (_) {}
+}
+
+// ============================================================================
+// Math Utilities: Jacobi Symmetric Eigensolver, Horn Kabsch, PCA
+// ============================================================================
+function jacobiEigen(A_in, maxIter = 60) {
+  const n = A_in.length;
+  const A = A_in.map(r => r.slice());
+  const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+  for (let it = 0; it < maxIter; it++) {
+    let p = 0, q = 1, maxOff = 0;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const v = Math.abs(A[i][j]);
+        if (v > maxOff) { maxOff = v; p = i; q = j; }
+      }
+    }
+    if (maxOff < 1e-10) break;
+    const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+    const tau = (aqq - app) / (2 * apq);
+    const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+    const c = 1 / Math.sqrt(1 + t * t);
+    const s = t * c;
+    A[p][p] = app - t * apq;
+    A[q][q] = aqq + t * apq;
+    A[p][q] = 0; A[q][p] = 0;
+    for (let r = 0; r < n; r++) {
+      if (r !== p && r !== q) {
+        const arp = A[r][p], arq = A[r][q];
+        A[r][p] = c * arp - s * arq; A[p][r] = A[r][p];
+        A[r][q] = s * arp + c * arq; A[q][r] = A[r][q];
+      }
+      const vrp = V[r][p], vrq = V[r][q];
+      V[r][p] = c * vrp - s * vrq;
+      V[r][q] = s * vrp + c * vrq;
+    }
+  }
+  const vals = A.map((r, i) => r[i]);
+  const order = vals.map((_, i) => i).sort((a, b) => vals[b] - vals[a]);
+  return {
+    values: order.map(i => vals[i]),
+    vectors: order.map(i => V.map(row => row[i])),
+  };
+}
+
+function kabschAlign(srcPts, dstPts) {
+  const n = Math.min(srcPts.length, dstPts.length);
+  if (n < 3) return null;
+  let sx = 0, sy = 0, sz = 0, dx = 0, dy = 0, dz = 0;
+  for (let i = 0; i < n; i++) {
+    sx += srcPts[i][0]; sy += srcPts[i][1]; sz += srcPts[i][2];
+    dx += dstPts[i][0]; dy += dstPts[i][1]; dz += dstPts[i][2];
+  }
+  const cSrc = [sx / n, sy / n, sz / n];
+  const cDst = [dx / n, dy / n, dz / n];
+  let Sxx = 0, Sxy = 0, Sxz = 0, Syx = 0, Syy = 0, Syz = 0, Szx = 0, Szy = 0, Szz = 0;
+  for (let i = 0; i < n; i++) {
+    const px = srcPts[i][0] - cSrc[0], py = srcPts[i][1] - cSrc[1], pz = srcPts[i][2] - cSrc[2];
+    const qx = dstPts[i][0] - cDst[0], qy = dstPts[i][1] - cDst[1], qz = dstPts[i][2] - cDst[2];
+    Sxx += px * qx; Sxy += px * qy; Sxz += px * qz;
+    Syx += py * qx; Syy += py * qy; Syz += py * qz;
+    Szx += pz * qx; Szy += pz * qy; Szz += pz * qz;
+  }
+  // Horn's 4x4 symmetric matrix -> exact proper rotation quaternion
+  const N = [
+    [Sxx + Syy + Szz, Syz - Szy,       Szx - Sxz,       Sxy - Syx],
+    [Syz - Szy,       Sxx - Syy - Szz, Sxy + Syx,       Szx + Sxz],
+    [Szx - Sxz,       Sxy + Syx,      -Sxx + Syy - Szz, Syz + Szy],
+    [Sxy - Syx,       Szx + Sxz,       Syz + Szy,      -Sxx - Syy + Szz],
+  ];
+  const eig = jacobiEigen(N, 80);
+  const q = eig.vectors[0];
+  const qn = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+  const w = q[0] / qn, x = q[1] / qn, y = q[2] / qn, z = q[3] / qn;
+  const R = [
+    [1 - 2 * (y * y + z * z), 2 * (x * y - w * z),     2 * (x * z + w * y)],
+    [2 * (x * y + w * z),     1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+    [2 * (x * z - w * y),     2 * (y * z + w * x),     1 - 2 * (x * x + y * y)],
+  ];
+  const t = [
+    cDst[0] - (R[0][0] * cSrc[0] + R[0][1] * cSrc[1] + R[0][2] * cSrc[2]),
+    cDst[1] - (R[1][0] * cSrc[0] + R[1][1] * cSrc[1] + R[1][2] * cSrc[2]),
+    cDst[2] - (R[2][0] * cSrc[0] + R[2][1] * cSrc[1] + R[2][2] * cSrc[2]),
+  ];
+  const apply = (pt) => [
+    R[0][0] * pt[0] + R[0][1] * pt[1] + R[0][2] * pt[2] + t[0],
+    R[1][0] * pt[0] + R[1][1] * pt[1] + R[1][2] * pt[2] + t[1],
+    R[2][0] * pt[0] + R[2][1] * pt[1] + R[2][2] * pt[2] + t[2],
+  ];
+  const invApply = (q) => {
+    const dx = q[0] - t[0], dy = q[1] - t[1], dz = q[2] - t[2];
+    return [
+      R[0][0] * dx + R[1][0] * dy + R[2][0] * dz,
+      R[0][1] * dx + R[1][1] * dy + R[2][1] * dz,
+      R[0][2] * dx + R[1][2] * dy + R[2][2] * dz,
+    ];
+  };
+  let sqErr = 0;
+  for (let i = 0; i < n; i++) {
+    const m = apply(srcPts[i]);
+    sqErr += (m[0] - dstPts[i][0]) ** 2 + (m[1] - dstPts[i][1]) ** 2 + (m[2] - dstPts[i][2]) ** 2;
+  }
+  return { R, t, rmsd: Math.sqrt(sqErr / n), apply, invApply };
+}
+
+function pcaFrame(pts) {
+  const n = pts.length;
+  if (n < 3) return { apply: p => p.slice() };
+  let cx = 0, cy = 0, cz = 0;
+  for (const p of pts) { cx += p[0]; cy += p[1]; cz += p[2]; }
+  cx /= n; cy /= n; cz /= n;
+  let c00 = 0, c01 = 0, c02 = 0, c11 = 0, c12 = 0, c22 = 0;
+  for (const p of pts) {
+    const x = p[0] - cx, y = p[1] - cy, z = p[2] - cz;
+    c00 += x * x; c01 += x * y; c02 += x * z;
+    c11 += y * y; c12 += y * z; c22 += z * z;
+  }
+  const eig = jacobiEigen([[c00, c01, c02], [c01, c11, c12], [c02, c12, c22]], 60);
+  // Put PC2 on X, PC3 on Y, PC1 on Z so protein stands upright cleanly
+  const eZ = eig.vectors[0], eX = eig.vectors[1], eY = eig.vectors[2];
+  return {
+    apply: (p) => {
+      const dx = p[0] - cx, dy = p[1] - cy, dz = p[2] - cz;
+      return [
+        dx * eX[0] + dy * eX[1] + dz * eX[2],
+        dx * eY[0] + dy * eY[1] + dz * eY[2],
+        dx * eZ[0] + dy * eZ[1] + dz * eZ[2],
+      ];
+    },
+  };
+}
+
+// ============================================================================
+// Parsers: mmCIF (PDBe ModelServer & AlphaFold), OPM PDB, TmAlphaFold XML
+// ============================================================================
+function splitCifTokens(line) {
+  const out = [];
+  const n = line.length;
+  let i = 0;
+  while (i < n) {
+    while (i < n && (line[i] === " " || line[i] === "\t")) i++;
+    if (i >= n) break;
+    const ch = line[i];
+    if (ch === "'" || ch === '"') {
+      const q = ch; i++;
+      const start = i;
+      while (i < n && !(line[i] === q && (i + 1 === n || line[i + 1] === " " || line[i + 1] === "\t"))) i++;
+      out.push(line.slice(start, i));
+      i++;
+    } else {
+      const start = i;
+      while (i < n && line[i] !== " " && line[i] !== "\t") i++;
+      out.push(line.slice(start, i));
+    }
+  }
+  return out;
+}
+
+function parseCifTable(text, prefix, rowFilter = null) {
+  const lines = text.split(/\r?\n/);
+  const cols = [];
+  const rows = [];
+  let state = 0; // 0: search, 1: headers, 2: rows
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const tr = raw.trim();
+    if (!tr) continue;
+    if (state === 0) {
+      if (tr === "loop_") { cols.length = 0; state = 1; }
+    } else if (state === 1) {
+      if (tr.startsWith("_")) {
+        cols.push(tr);
+      } else {
+        if (cols.length && cols[0].startsWith(prefix)) {
+          state = 2;
+          // process current line as first row
+          if (!tr.startsWith("#")) {
+            if (!rowFilter || rowFilter(raw)) rows.push(splitCifTokens(tr));
+          }
+        } else {
+          state = 0;
+        }
+      }
+    } else if (state === 2) {
+      if (tr.startsWith("#") || tr === "loop_" || tr.startsWith("_") || tr.startsWith("data_")) {
+        break;
+      }
+      if (!rowFilter || rowFilter(raw)) rows.push(splitCifTokens(tr));
+    }
+  }
+  const colIdx = {};
+  cols.forEach((c, idx) => { colIdx[c.slice(prefix.length)] = idx; });
+  return { colIdx, rows };
+}
+
+function parseCifCA(text) {
+  const { colIdx, rows } = parseCifTable(text, "_atom_site.", line => line.includes(" CA "));
+  const iGroup = colIdx["group_PDB"];
+  const iAtom = colIdx["label_atom_id"];
+  const iAlt = colIdx["label_alt_id"];
+  const iLChain = colIdx["label_asym_id"];
+  const iLSeq = colIdx["label_seq_id"];
+  const iAChain = colIdx["auth_asym_id"] ?? iLChain;
+  const iASeq = colIdx["auth_seq_id"] ?? iLSeq;
+  const iComp = colIdx["label_comp_id"] ?? colIdx["auth_comp_id"];
+  const iX = colIdx["Cartn_x"], iY = colIdx["Cartn_y"], iZ = colIdx["Cartn_z"];
+  const iB = colIdx["B_iso_or_equiv"];
+  const iMod = colIdx["pdbx_PDB_model_num"];
+  const iUnp = colIdx["pdbx_sifts_xref_db_acc"];
+
+  const atoms = [];
+  const byLabel = new Map();
+  const byAuth = new Map();
+  const seen = new Set();
+  let siftsUniprot = "";
+
+  for (const r of rows) {
+    if (iGroup !== undefined && r[iGroup] !== "ATOM") continue;
+    if (iAtom !== undefined && r[iAtom] !== "CA") continue;
+    if (iMod !== undefined && r[iMod] && r[iMod] !== "1") continue;
+    const alt = iAlt !== undefined ? r[iAlt] : ".";
+    if (alt && alt !== "." && alt !== "?" && alt !== "A") continue;
+
+    const lChain = r[iLChain] || "A";
+    const lSeq = parseInt(r[iLSeq], 10);
+    const aChain = r[iAChain] || lChain;
+    const aSeq = parseInt(r[iASeq], 10);
+    if (!Number.isFinite(lSeq) && !Number.isFinite(aSeq)) continue;
+    const key = `${aChain}:${aSeq}:${lChain}:${lSeq}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const x = parseFloat(r[iX]), y = parseFloat(r[iY]), z = parseFloat(r[iZ]);
+    if (!Number.isFinite(x)) continue;
+    const b = iB !== undefined ? parseFloat(r[iB]) : NaN;
+    if (!siftsUniprot && iUnp !== undefined && r[iUnp] && r[iUnp] !== "?" && r[iUnp] !== ".") {
+      siftsUniprot = r[iUnp];
+    }
+    const atom = {
+      lChain, lSeq, aChain, aSeq,
+      res: r[iComp] || "UNK",
+      p: [x, y, z],
+      b: Number.isFinite(b) ? b : 0,
+    };
+    atoms.push(atom);
+    if (Number.isFinite(lSeq)) byLabel.set(`${lChain}:${lSeq}`, atom);
+    if (Number.isFinite(aSeq)) byAuth.set(`${aChain}:${aSeq}`, atom);
+  }
+  return { atoms, byLabel, byAuth, siftsUniprot };
+}
+
+function parseAfStructConf(text) {
+  const { colIdx, rows } = parseCifTable(text, "_struct_conf.");
+  const iType = colIdx["conf_type_id"];
+  const iCh = colIdx["beg_label_asym_id"] ?? colIdx["beg_auth_asym_id"];
+  const iBeg = colIdx["beg_label_seq_id"] ?? colIdx["beg_auth_seq_id"];
+  const iEnd = colIdx["end_label_seq_id"] ?? colIdx["end_auth_seq_id"];
+  const segs = [];
+  for (const r of rows) {
+    const t = r[iType] || "";
+    const isH = t.startsWith("HELX");
+    const isS = t.startsWith("STRN");
+    if (!isH && !isS) continue;
+    const s = parseInt(r[iBeg], 10), e = parseInt(r[iEnd], 10);
+    if (!Number.isFinite(s) || !Number.isFinite(e) || e - s < 2) continue;
+    segs.push({ type: isH ? "h" : "s", chain: r[iCh] || "A", lStart: s, lEnd: e, aStart: s, aEnd: e });
+  }
+  return segs;
+}
+
+function parseOpmPdb(pdbText) {
+  let zHalf = 15.0;
+  const opmByAuth = new Map();
+  const lines = pdbText.split(/\r?\n/);
+  for (const line of lines) {
+    if (line.startsWith("REMARK") && line.includes("1/2 of bilayer thickness")) {
+      const m = line.match(/thickness:\s*([\d.]+)/);
+      if (m) zHalf = parseFloat(m[1]);
+    } else if (line.startsWith("ATOM  ")) {
+      const atomName = line.slice(12, 16).trim();
+      if (atomName !== "CA") continue;
+      const alt = line[16];
+      if (alt !== " " && alt !== "A") continue;
+      const chain = line[21].trim() || "A";
+      const seq = parseInt(line.slice(22, 26).trim(), 10);
+      const x = parseFloat(line.slice(30, 38));
+      const y = parseFloat(line.slice(38, 46));
+      const z = parseFloat(line.slice(46, 54));
+      if (Number.isFinite(seq) && Number.isFinite(x)) {
+        const k = `${chain}:${seq}`;
+        if (!opmByAuth.has(k)) opmByAuth.set(k, [x, y, z]);
+      }
+    }
+  }
+  return { zHalf, opmByAuth };
+}
+
+function parseTmAlphaFoldXml(xmlText) {
+  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  const root = doc.documentElement;
+  if (!root || root.getAttribute("TMP") !== "yes") return null;
+  const normEl = doc.getElementsByTagName("NORMAL")[0];
+  const zHalf = normEl ? Math.abs(parseFloat(normEl.getAttribute("Z")) || 15.0) : 15.0;
+  const tmEl = doc.getElementsByTagName("TMATRIX")[0];
+  if (!tmEl) return null;
+  const g = tag => parseFloat(tmEl.getElementsByTagName(tag)[0]?.textContent || "0");
+  const mat = [
+    [g("xx"), g("xy"), g("xz"), g("xt")],
+    [g("yx"), g("yy"), g("yz"), g("yt")],
+    [g("zx"), g("zy"), g("zz"), g("zt")],
+  ];
+  const tmSpans = [];
+  const regs = doc.getElementsByTagName("REGION");
+  let insideSign = 1;
+  for (let i = 0; i < regs.length; i++) {
+    const r = regs[i];
+    const tp = r.getAttribute("type");
+    const b = parseInt(r.getAttribute("pdb_beg") || r.getAttribute("seq_beg"), 10);
+    const e = parseInt(r.getAttribute("pdb_end") || r.getAttribute("seq_end"), 10);
+    if (tp === "M" || tp === "B" || tp === "L") {
+      tmSpans.push({ b, e, type: tp });
+    }
+  }
+  const a00 = mat[0][0], a01 = mat[0][1], a02 = mat[0][2];
+  const a10 = mat[1][0], a11 = mat[1][1], a12 = mat[1][2];
+  const a20 = mat[2][0], a21 = mat[2][1], a22 = mat[2][2];
+  const det =
+    a00 * (a11 * a22 - a12 * a21) -
+    a01 * (a10 * a22 - a12 * a20) +
+    a02 * (a10 * a21 - a11 * a20);
+  let invApply = null;
+  if (Math.abs(det) > 1e-6) {
+    const id = 1 / det;
+    const inv = [
+      [(a11 * a22 - a12 * a21) * id, (a02 * a21 - a01 * a22) * id, (a01 * a12 - a02 * a11) * id],
+      [(a12 * a20 - a10 * a22) * id, (a00 * a22 - a02 * a20) * id, (a02 * a10 - a00 * a12) * id],
+      [(a10 * a21 - a11 * a20) * id, (a01 * a20 - a00 * a21) * id, (a00 * a11 - a01 * a10) * id],
+    ];
+    invApply = (q) => {
+      const dx = q[0] - mat[0][3], dy = q[1] - mat[1][3], dz = q[2] - mat[2][3];
+      return [
+        inv[0][0] * dx + inv[0][1] * dy + inv[0][2] * dz,
+        inv[1][0] * dx + inv[1][1] * dy + inv[1][2] * dz,
+        inv[2][0] * dx + inv[2][1] * dy + inv[2][2] * dz,
+      ];
+    };
+  }
+  return {
+    zHalf,
+    tmSpans,
+    apply: (p) => [
+      mat[0][0] * p[0] + mat[0][1] * p[1] + mat[0][2] * p[2] + mat[0][3],
+      mat[1][0] * p[0] + mat[1][1] * p[1] + mat[1][2] * p[2] + mat[1][3],
+      mat[2][0] * p[0] + mat[2][1] * p[1] + mat[2][2] * p[2] + mat[2][3],
+    ],
+    invApply,
+  };
+}
+
+// ============================================================================
+// Live ChannelsDB 2.0 Entry Loader + Feature & SSE Builder
+// ============================================================================
+async function fetchTextSafe(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return await r.text();
+  } catch (_) { return null; }
+}
+async function fetchJsonSafe(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (_) { return null; }
+}
+
+function setLoading(show, msg = "") {
+  const el = document.getElementById("loadStatus");
+  el.classList.toggle("hidden", !show);
+  if (msg) document.getElementById("loadStatusText").textContent = msg;
+}
+
+function parseResidueFlowSet(channel) {
+  const set = new Set();
+  const arr = channel?.Layers?.ResidueFlow || [];
+  for (const s of arr) {
+    const m = String(s).trim().match(/^[A-Za-z0-9]{1,4}\s+(-?\d+)\s+([A-Za-z0-9]+)/);
+    if (m) set.add(`${m[2]}:${parseInt(m[1], 10)}`);
+  }
+  return set;
+}
+
+function classifyExit(zStart, zExit, zHalf, isMembrane) {
+  if (!isMembrane) return "soluble_surface";
+  const aExit = Math.abs(zExit);
+  if (aExit <= zHalf) return "membrane_core";
+  if (aExit <= zHalf + 4.0) return zExit >= 0 ? "membrane_interface_ec" : "membrane_interface_ic";
+  return zExit >= 0 ? "extracellular" : "intracellular";
+}
+
+function computeChannelMetrics(ch, ptsTransformed, sses, caByAuth, isMembrane, zHalf, isAlphaFold) {
+  const prof = ch.Profile || [];
+  const props = ch.Properties || {};
+  const n = ptsTransformed.length;
+  const lengthA = prof.length ? Number((prof[prof.length - 1].Distance || 0).toFixed(2)) : 0;
+  let minR = Infinity, minFreeR = Infinity, maxR = 0, bnIdx = 0;
+  for (let i = 0; i < prof.length; i++) {
+    const r = Number(prof[i].Radius ?? 0);
+    const fr = Number(prof[i].FreeRadius ?? r);
+    if (r < minR) { minR = r; bnIdx = i; }
+    if (fr < minFreeR) minFreeR = fr;
+    if (r > maxR) maxR = r;
+  }
+  if (!Number.isFinite(minR)) minR = 0;
+  if (!Number.isFinite(minFreeR)) minFreeR = 0;
+
+  let endToEnd = 0;
+  if (n >= 2) {
+    const a = ptsTransformed[0], b = ptsTransformed[n - 1];
+    endToEnd = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  }
+  const straightness = lengthA > 0.01 ? Math.min(1, endToEnd / lengthA) : 0;
+  const bottleneckRatio = maxR > 0.01 ? minR / maxR : 0;
+
+  const liningSet = parseResidueFlowSet(ch);
+  let plddtSum = 0, plddtCnt = 0;
+  for (const key of liningSet) {
+    const atom = caByAuth.get(key);
+    if (atom && Number.isFinite(atom.b) && atom.b > 0) {
+      plddtSum += atom.b; plddtCnt++;
+    }
+  }
+  const meanB = plddtCnt ? plddtSum / plddtCnt : 0;
+
+  const liningSses = [];
+  let nTmSse = 0;
+  for (const sse of sses) {
+    let hit = false;
+    for (const key of liningSet) {
+      const [chId, seqStr] = key.split(":");
+      const seq = parseInt(seqStr, 10);
+      if (chId === sse.aChain && seq >= sse.aStart && seq <= sse.aEnd) {
+        hit = true; break;
+      }
+    }
+    if (hit) {
+      liningSses.push(sse.label);
+      if (sse.tmCode > 0) nTmSse++;
+    }
+  }
+
+  const zStart = n ? ptsTransformed[0][2] : 0;
+  const zExit = n ? ptsTransformed[n - 1][2] : 0;
+  const exitClass = classifyExit(zStart, zExit, zHalf, isMembrane);
+
+  // Choose optimal azimuth phi maximizing horizontal span of this tunnel
+  let bestPhi = 0, bestSpan = -1;
+  for (let deg = 0; deg < 180; deg += 10) {
+    const rad = deg * Math.PI / 180;
+    const ca = Math.cos(rad), sa = Math.sin(rad);
+    let lo = Infinity, hi = -Infinity;
+    for (const pt of ptsTransformed) {
+      const u = pt[0] * ca + pt[1] * sa;
+      if (u < lo) lo = u;
+      if (u > hi) hi = u;
+    }
+    if (hi - lo > bestSpan) { bestSpan = hi - lo; bestPhi = deg; }
+  }
+
+  return {
+    bnIdx,
+    bestPhi,
+    liningSet,
+    liningSses,
+    exitClass,
+    feat: {
+      length_A: Number(lengthA.toFixed(2)),
+      min_radius_A: Number(minR.toFixed(2)),
+      min_free_radius_A: Number(minFreeR.toFixed(2)),
+      max_radius_A: Number(maxR.toFixed(2)),
+      bottleneck_ratio: Number(bottleneckRatio.toFixed(3)),
+      straightness: Number(straightness.toFixed(3)),
+      hydropathy: Number((props.Hydropathy ?? 0).toFixed(2)),
+      hydrophobicity: Number((props.Hydrophobicity ?? 0).toFixed(2)),
+      polarity: Number((props.Polarity ?? 0).toFixed(2)),
+      charge: Number((props.Charge ?? 0).toFixed(1)),
+      mutability: Number((props.Mutability ?? 0).toFixed(0)),
+      mean_lining_plddt: isAlphaFold ? Number(meanB.toFixed(1)) : "",
+      mean_lining_bfactor: !isAlphaFold ? Number(meanB.toFixed(1)) : "",
+      n_lining_residues: liningSet.size,
+      n_lining_sses: liningSses.length,
+      n_lining_tm_sses: nTmSse,
+      lining_sses: liningSses.join(", "),
+      is_membrane: isMembrane,
+      z_half_A: isMembrane ? Number(zHalf.toFixed(1)) : "",
+      exit_class: exitClass,
+    },
+  };
+}
+
+function buildSseSegmentsFromAtoms(rawSegs, ca, transformFn, isMembrane, zHalf, tmSpans = null) {
+  // Count distinct chains to decide whether to prefix labels with chain ID
+  const chains = new Set(rawSegs.map(s => s.chain));
+  const multiChain = chains.size > 1;
+  const counters = {};
+  const sses = [];
+
+  for (const seg of rawSegs) {
+    // Collect CA atoms inside this SSE
+    const pts = [];
+    let aStart = Infinity, aEnd = -Infinity, aChain = seg.chain;
+    for (let seq = seg.lStart; seq <= seg.lEnd; seq++) {
+      const atom = ca.byLabel.get(`${seg.chain}:${seq}`) || ca.byAuth.get(`${seg.chain}:${seq}`);
+      if (atom) {
+        pts.push(transformFn(atom.p));
+        aChain = atom.aChain;
+        if (atom.aSeq < aStart) aStart = atom.aSeq;
+        if (atom.aSeq > aEnd) aEnd = atom.aSeq;
+      }
+    }
+    if (pts.length < 2) continue;
+    // Smooth endpoints using average of first/last 2 CAs for cleaner helix/strand axes
+    const k = Math.min(2, pts.length);
+    const p1 = [0, 1, 2].map(d => pts.slice(0, k).reduce((a, p) => a + p[d], 0) / k);
+    const p2 = [0, 1, 2].map(d => pts.slice(-k).reduce((a, p) => a + p[d], 0) / k);
+
+    let tmCode = 0;
+    if (isMembrane) {
+      if (tmSpans && tmSpans.length) {
+        for (const sp of tmSpans) {
+          const ov = Math.min(aEnd, sp.e) - Math.max(aStart, sp.b);
+          if (ov >= 4) { tmCode = sp.type === "L" ? 2 : 1; break; }
+        }
+      } else {
+        const zMid = 0.5 * (p1[2] + p2[2]);
+        const dz = Math.abs(p2[2] - p1[2]);
+        const spansCore = (Math.min(p1[2], p2[2]) < zHalf - 2 && Math.max(p1[2], p2[2]) > -zHalf + 2);
+        if (spansCore && (dz >= 9 || Math.abs(zMid) <= zHalf * 0.85)) tmCode = 1;
+      }
+    }
+
+    const prefix = tmCode === 1 ? "TM" : (seg.type === "h" ? "H" : "E");
+    const cKey = multiChain ? `${aChain}:${prefix}` : prefix;
+    counters[cKey] = (counters[cKey] || 0) + 1;
+    const label = multiChain ? `${aChain}:${prefix}${counters[cKey]}` : `${prefix}${counters[cKey]}`;
+
+    sses.push({
+      type: seg.type,
+      label,
+      aChain,
+      aStart: Number.isFinite(aStart) ? aStart : seg.aStart,
+      aEnd: Number.isFinite(aEnd) ? aEnd : seg.aEnd,
+      p1, p2,
+      tmCode,
+    });
+  }
+  return sses;
+}
+
+async function loadChannelsDBEntry(src, rawId) {
+  const isAf = src === "alphafill";
+  const entryId = isAf ? rawId.trim().toUpperCase() : rawId.trim().toLowerCase();
+  if (!entryId) return;
+
+  setLoading(true, `Načítám ${entryId} z ChannelsDB 2.0 a strukturních databází...`);
+  try {
+    const chUrl = isAf ? `${CDB_API}/channels/alphafill/${entryId}` : `${CDB_API}/channels/pdb/${entryId}`;
+    const anUrl = isAf ? `${CDB_API}/annotations/alphafill/${entryId}` : `${CDB_API}/annotations/pdb/${entryId}`;
+
+    const [chData, anData] = await Promise.all([fetchJsonSafe(chUrl), fetchJsonSafe(anUrl)]);
+    if (!chData || !chData.Channels) {
+      throw new Error(`Záznam ${entryId} nebyl v ChannelsDB 2.0 (${src}) nalezen.`);
+    }
+
+    // Build existing channel annotations map
+    const existingAnnById = new Map();
+    for (const a of (chData.Annotations || [])) {
+      if (a.Id) existingAnnById.set(String(a.Id), a);
+    }
+    const entryAnn = (anData?.EntryAnnotations || [])[0] || {};
+
+    let ca = { atoms: [], byLabel: new Map(), byAuth: new Map(), siftsUniprot: "" };
+    let rawSegs = [];
+    let proteinTitle = entryAnn.Name || entryId;
+    let uniprotId = entryAnn.UniProtId || (isAf ? entryId : "");
+    let gene = "";
+    let organism = "";
+    let isMembrane = false;
+    let zHalf = 15.0;
+    let membraneSource = "";
+    let transformFn = null;
+    let invTransformFn = null;
+    let tmSpans = null;
+    let structureCifUrl = isAf
+      ? `https://alphafill.eu/v1/aff/${entryId}`
+      : `https://www.ebi.ac.uk/pdbe/entry-files/download/${entryId}_updated.cif`;
+
+    if (!isAf) {
+      setLoading(true, `Stahuji Cα souřadnice, SSE (PDBe) a membránovou orientaci (OPM) pro ${entryId.toUpperCase()}...`);
+      const [cifTxt, ssJson, sumJson, opmTxt] = await Promise.all([
+        fetchTextSafe(`${PDBE_MS}/${entryId}/atoms?label_atom_id=CA&encoding=cif`),
+        fetchJsonSafe(`${PDBE_API}/pdb/entry/secondary_structure/${entryId}`),
+        fetchJsonSafe(`${PDBE_API}/pdb/entry/summary/${entryId}`),
+        fetchTextSafe(`${OPM_BASE}/${entryId}.pdb`),
+      ]);
+      if (cifTxt) ca = parseCifCA(cifTxt);
+      if (!uniprotId && ca.siftsUniprot) uniprotId = ca.siftsUniprot;
+
+      const sumInfo = sumJson?.[entryId]?.[0];
+      if (sumInfo) {
+        proteinTitle = sumInfo.title || proteinTitle;
+      }
+
+      // Extract helices & strands from PDBe secondary_structure
+      const mols = ssJson?.[entryId]?.molecules || [];
+      for (const mol of mols) {
+        for (const ch of (mol.chains || [])) {
+          const cid = ch.chain_id || ch.struct_asym_id || "A";
+          const ss = ch.secondary_structure || {};
+          for (const h of (ss.helices || [])) {
+            const s = h.start?.residue_number, e = h.end?.residue_number;
+            if (s && e && e - s >= 2) {
+              rawSegs.push({ type: "h", chain: cid, lStart: s, lEnd: e, aStart: h.start?.author_residue_number ?? s, aEnd: h.end?.author_residue_number ?? e });
+            }
+          }
+          for (const st of (ss.strands || [])) {
+            const s = st.start?.residue_number, e = st.end?.residue_number;
+            if (s && e && e - s >= 1) {
+              rawSegs.push({ type: "s", chain: cid, lStart: s, lEnd: e, aStart: st.start?.author_residue_number ?? s, aEnd: st.end?.author_residue_number ?? e });
+            }
+          }
+        }
+      }
+
+      // Membrane alignment via OPM Kabsch if available
+      if (opmTxt && ca.atoms.length >= 6) {
+        const opm = parseOpmPdb(opmTxt);
+        const srcPts = [], dstPts = [];
+        for (const atom of ca.atoms) {
+          const m = opm.opmByAuth.get(`${atom.aChain}:${atom.aSeq}`);
+          if (m) { srcPts.push(atom.p); dstPts.push(m); }
+        }
+        if (srcPts.length >= 10) {
+          const kab = kabschAlign(srcPts, dstPts);
+          if (kab && kab.rmsd < 5.0) {
+            isMembrane = true;
+            zHalf = opm.zHalf;
+            membraneSource = `OPM (RMSD ${kab.rmsd.toFixed(2)} Å)`;
+            transformFn = kab.apply;
+            invTransformFn = kab.invApply;
+          }
+        }
+      }
+    } else {
+      setLoading(true, `Stahuji AlphaFold strukturu a TMDET membránu pro ${entryId}...`);
+      const [afApi, tmafXml] = await Promise.all([
+        fetchJsonSafe(`${AF_API}/${entryId}`),
+        fetchTextSafe(`${TMAF_BASE}/${entryId}.xml`),
+      ]);
+      const afMeta = Array.isArray(afApi) ? afApi[0] : null;
+      let cifTxt = null;
+      if (afMeta) {
+        gene = afMeta.gene || "";
+        proteinTitle = afMeta.uniprotDescription || proteinTitle;
+        organism = afMeta.organismScientificName || "";
+        if (afMeta.cifUrl) {
+          cifTxt = await fetchTextSafe(afMeta.cifUrl);
+          if (cifTxt) structureCifUrl = afMeta.cifUrl;
+        }
+      }
+      if (!cifTxt) {
+        cifTxt = await fetchTextSafe(`https://alphafill.eu/v1/aff/${entryId}`);
+        structureCifUrl = `https://alphafill.eu/v1/aff/${entryId}`;
+      }
+      if (cifTxt) {
+        ca = parseCifCA(cifTxt);
+        rawSegs = parseAfStructConf(cifTxt);
+      }
+      if (tmafXml) {
+        const tm = parseTmAlphaFoldXml(tmafXml);
+        if (tm) {
+          isMembrane = true;
+          zHalf = tm.zHalf;
+          tmSpans = tm.tmSpans;
+          membraneSource = `TmAlphaFold (${tm.tmSpans.length} TM)`;
+          transformFn = tm.apply;
+          invTransformFn = tm.invApply;
+        }
+      }
+    }
+
+    if (!transformFn) {
+      transformFn = ca.atoms.length >= 6 ? pcaFrame(ca.atoms.map(a => a.p)).apply : (p => p.slice());
+    }
+
+    // Build transformed SSEs
+    const sses = buildSseSegmentsFromAtoms(rawSegs, ca, transformFn, isMembrane, zHalf, tmSpans);
+
+    // Flatten all non-empty ChannelsDB groups
+    const channels = [];
+    for (const [groupName, arr] of Object.entries(chData.Channels || {})) {
+      if (!Array.isArray(arr) || !arr.length) continue;
+      const gm = GROUP_META[groupName] || { short: groupName, color: "#0ea5e9", tag: "CH" };
+      for (let i = 0; i < arr.length; i++) {
+        const ch = arr[i];
+        const chId = String(ch.Id ?? (i + 1));
+        const prof = ch.Profile || [];
+        if (prof.length < 2) continue;
+        // Downsample very dense profiles to max ~85 points for smooth SVG & 3D mesh
+        const step = prof.length > 85 ? Math.ceil(prof.length / 85) : 1;
+        const pts = [];
+        const rawPts = [];
+        for (let k = 0; k < prof.length; k += step) {
+          const pr = prof[k];
+          const tp = transformFn([pr.X, pr.Y, pr.Z]);
+          const rad = Number(pr.Radius ?? 1);
+          const dist = Number(pr.Distance ?? 0);
+          const frad = Number(pr.FreeRadius ?? rad);
+          pts.push([tp[0], tp[1], tp[2], rad, dist, frad]);
+          rawPts.push([pr.X, pr.Y, pr.Z, rad, dist, frad]);
+        }
+        if ((prof.length - 1) % step !== 0) {
+          const pr = prof[prof.length - 1];
+          const tp = transformFn([pr.X, pr.Y, pr.Z]);
+          const rad = Number(pr.Radius ?? 1);
+          const dist = Number(pr.Distance ?? 0);
+          const frad = Number(pr.FreeRadius ?? rad);
+          pts.push([tp[0], tp[1], tp[2], rad, dist, frad]);
+          rawPts.push([pr.X, pr.Y, pr.Z, rad, dist, frad]);
+        }
+        const metrics = computeChannelMetrics(ch, pts, sses, ca.byAuth, isMembrane, zHalf, isAf);
+        // Find bottleneck index on downsampled points
+        let dsBn = 0, dsMin = Infinity;
+        for (let k = 0; k < pts.length; k++) {
+          if (pts[k][3] < dsMin) { dsMin = pts[k][3]; dsBn = k; }
+        }
+        const exAnn = existingAnnById.get(chId) || null;
+        const recordKey = `${src}:${entryId}:${groupName}:${chId}`;
+        channels.push({
+          recordKey,
+          group: groupName,
+          groupShort: gm.short,
+          groupTag: gm.tag,
+          color: gm.color,
+          id: chId,
+          type: ch.Type || "Tunnel",
+          pts,
+          rawPts,
+          bnIdx: dsBn,
+          bestPhi: metrics.bestPhi,
+          liningSet: metrics.liningSet,
+          liningSses: metrics.liningSses,
+          feat: metrics.feat,
+          existingName: exAnn?.Name || "",
+          existingDesc: exAnn?.Description || "",
+          existingRef: exAnn?.Reference || "",
+        });
+      }
+    }
+
+    // Compute membrane plane center & radius in membrane frame for 3D bilayer discs
+    let membraneCenterM = [0, 0];
+    let membraneRadius = 32;
+    if (isMembrane && ca.atoms.length) {
+      let mx = 0, my = 0;
+      const mPts = ca.atoms.map(a => transformFn(a.p));
+      for (const p of mPts) { mx += p[0]; my += p[1]; }
+      mx /= mPts.length; my /= mPts.length;
+      let maxR2 = 0;
+      for (const p of mPts) {
+        if (Math.abs(p[2]) <= zHalf + 12) {
+          const r2 = (p[0] - mx) ** 2 + (p[1] - my) ** 2;
+          if (r2 > maxR2) maxR2 = r2;
+        }
+      }
+      membraneCenterM = [mx, my];
+      membraneRadius = Math.max(26, Math.min(75, Math.sqrt(maxR2) + 8));
+    }
+
+    currentEntry = {
+      src,
+      entryId,
+      uniprotId,
+      gene,
+      proteinTitle,
+      organism,
+      entryFunction: entryAnn.Function || "",
+      isMembrane,
+      zHalf,
+      membraneSource,
+      membraneCenterM,
+      membraneRadius,
+      invTransformFn,
+      structureCifUrl,
+      sses,
+      channels,
+      cdbUrl: isAf
+        ? `https://channelsdb2.biodata.ceitec.cz/detail/alphafill/${entryId}`
+        : `https://channelsdb2.biodata.ceitec.cz/detail/pdb/${entryId}`,
+    };
+
+    currentGroupFilter = "all";
+    currentChanIdx = 0;
+    currentPhi = channels.length ? channels[0].bestPhi : 0;
+
+    renderEntryUI();
+    highlightActiveCatalogRow();
+  } catch (err) {
+    document.getElementById("svgStage").innerHTML =
+      `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#ef4444;padding:24px;text-align:center;">Chyba načtení: ${escHtml(err.message)}</div>`;
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ============================================================================
+// 2DProts SVG Renderer (Live DOM & Export-Ready Light Theme for Google Slides)
+// ============================================================================
+function escHtml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function buildRibbon(pts) {
+  if (pts.length < 2) return "";
+  const L = [], R = [], n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const [x, y, r] = pts[i];
+    let dx, dy;
+    if (i === 0) { dx = pts[1][0] - x; dy = pts[1][1] - y; }
+    else if (i === n - 1) { dx = x - pts[n - 2][0]; dy = y - pts[n - 2][1]; }
+    else { dx = pts[i + 1][0] - pts[i - 1][0]; dy = pts[i + 1][1] - pts[i - 1][1]; }
+    const norm = Math.hypot(dx, dy) || 1;
+    const nx = -dy / norm, ny = dx / norm;
+    const rad = Math.max(2.2, r);
+    L.push(`${(x + nx * rad).toFixed(1)},${(y + ny * rad).toFixed(1)}`);
+    R.push(`${(x - nx * rad).toFixed(1)},${(y - ny * rad).toFixed(1)}`);
+  }
+  return L.concat(R.reverse()).join(" ");
+}
+
+function render2DProtsSVG(entry, chan, phiDeg, W = 740, H = 420, forExport = false) {
+  if (!entry || !chan) return "";
+  const rad = phiDeg * Math.PI / 180;
+  const ca = Math.cos(rad), sa = Math.sin(rad);
+  const proj = (x, y, z) => [x * ca + y * sa, z, -x * sa + y * ca];
+
+  const cMuted = forExport ? "#475569" : "var(--muted)";
+  const cLoop = forExport ? "#94a3b8" : "var(--muted)";
+  const cBg = forExport ? "#ffffff" : "transparent";
+  const cGrid = forExport ? "#e2e8f0" : "var(--bdr)";
+
+  // Mark which SSEs line this selected channel
+  const linSet = new Set(chan.liningSses || []);
+  const sses = entry.sses || [];
+  const hasTmOrLin = sses.some(s => s.tmCode > 0 || linSet.has(s.label));
+
+  const us = [], zs = [];
+  if (entry.isMembrane) zs.push(-entry.zHalf - 8, entry.zHalf + 8);
+  for (const p of chan.pts) {
+    const [u, z] = proj(p[0], p[1], p[2]);
+    us.push(u - p[3] - 5, u + p[3] + 5);
+    zs.push(z - p[3] - 5, z + p[3] + 5);
+  }
+  for (const s of sses) {
+    const isLin = linSet.has(s.label);
+    if (focusMode && hasTmOrLin && !(s.tmCode > 0 || isLin)) continue;
+    const [u1, z1] = proj(s.p1[0], s.p1[1], s.p1[2]);
+    const [u2, z2] = proj(s.p2[0], s.p2[1], s.p2[2]);
+    us.push(u1, u2); zs.push(z1, z2);
+  }
+  const uMin = Math.min(...us) - 6, uMax = Math.max(...us) + 6;
+  const zMin = Math.min(...zs) - 6, zMax = Math.max(...zs) + 6;
+
+  const padL = 46, padR = 16, padT = 18, padB = 22;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const scale = Math.min(plotW / Math.max(24, uMax - uMin), plotH / Math.max(28, zMax - zMin));
+  const uMid = 0.5 * (uMin + uMax), zMid = 0.5 * (zMin + zMax);
+  const cx = padL + 0.5 * plotW, cy = padT + 0.5 * plotH;
+  const toPx = (u, z) => [cx + (u - uMid) * scale, cy - (z - zMid) * scale];
+  const clipId = `clip_cdb_${forExport ? "exp" : "live"}`;
+
+  let out = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block;user-select:none;font-family:system-ui,-apple-system,sans-serif;">`;
+  if (forExport) out += `<rect x="0" y="0" width="${W}" height="${H}" fill="${cBg}"/>`;
+  out += `<defs><clipPath id="${clipId}"><rect x="${padL}" y="2" width="${plotW}" height="${H - 4}"/></clipPath></defs>`;
+
+  out += `<g clip-path="url(#${clipId})">`;
+  if (entry.isMembrane) {
+    const zh = entry.zHalf;
+    const [, yTopCore] = toPx(uMid, zh);
+    const [, yBotCore] = toPx(uMid, -zh);
+    const [, yTopInt] = toPx(uMid, zh + 4);
+    const [, yBotInt] = toPx(uMid, -zh - 4);
+    const [, yZero] = toPx(uMid, 0);
+    out += `<rect x="${padL}" y="${yTopInt.toFixed(1)}" width="${plotW}" height="${Math.max(1, yTopCore - yTopInt).toFixed(1)}" fill="rgba(245,158,11,0.09)"/>`;
+    out += `<rect x="${padL}" y="${yBotCore.toFixed(1)}" width="${plotW}" height="${Math.max(1, yBotInt - yBotCore).toFixed(1)}" fill="rgba(245,158,11,0.09)"/>`;
+    out += `<rect x="${padL}" y="${yTopCore.toFixed(1)}" width="${plotW}" height="${Math.max(1, yBotCore - yTopCore).toFixed(1)}" fill="rgba(245,158,11,0.17)"/>`;
+    out += `<line x1="${padL}" y1="${yTopCore.toFixed(1)}" x2="${W - padR}" y2="${yTopCore.toFixed(1)}" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,3"/>`;
+    out += `<line x1="${padL}" y1="${yBotCore.toFixed(1)}" x2="${W - padR}" y2="${yBotCore.toFixed(1)}" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,3"/>`;
+    out += `<line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="#d97706" stroke-width="0.7" stroke-opacity="0.35" stroke-dasharray="2,4"/>`;
+  } else {
+    // Subtle topological grid for soluble proteins
+    for (let k = -2; k <= 2; k++) {
+      const [, yG] = toPx(uMid, zMid + k * 15);
+      out += `<line x1="${padL}" y1="${yG.toFixed(1)}" x2="${W - padR}" y2="${yG.toFixed(1)}" stroke="${cGrid}" stroke-width="0.6" stroke-opacity="0.45" stroke-dasharray="3,4"/>`;
+    }
+  }
+  out += `</g>`;
+
+  // Axis labels
+  if (entry.isMembrane) {
+    const zh = entry.zHalf;
+    const [, yTopCore] = toPx(uMid, zh);
+    const [, yBotCore] = toPx(uMid, -zh);
+    out += `<text x="${padL - 5}" y="${(yTopCore + 3).toFixed(1)}" font-size="9.5" text-anchor="end" fill="#d97706">+${zh.toFixed(1)}</text>`;
+    out += `<text x="${padL - 5}" y="${(yBotCore + 3).toFixed(1)}" font-size="9.5" text-anchor="end" fill="#d97706">-${zh.toFixed(1)}</text>`;
+    out += `<text x="${W - padR - 4}" y="13" font-size="10" font-weight="700" text-anchor="end" fill="#0ea5e9">▲ EC / Outer</text>`;
+    out += `<text x="${W - padR - 4}" y="${H - 6}" font-size="10" font-weight="700" text-anchor="end" fill="#10b981">▼ IC / Inner</text>`;
+  } else {
+    out += `<text x="${W - padR - 4}" y="13" font-size="9.5" font-weight="600" text-anchor="end" fill="${cMuted}">2DProts PCA · φ=${phiDeg}°</text>`;
+  }
+
+  out += `<g clip-path="url(#${clipId})">`;
+
+  // Loop connectors within same chain
+  for (let i = 0; i < sses.length - 1; i++) {
+    const a = sses[i], b = sses[i + 1];
+    if (a.aChain !== b.aChain) continue;
+    const [ua, za] = proj(a.p2[0], a.p2[1], a.p2[2]);
+    const [ub, zb] = proj(b.p1[0], b.p1[1], b.p1[2]);
+    const [x1, y1] = toPx(ua, za), [x2, y2] = toPx(ub, zb);
+    const dash = (b.aStart - a.aEnd > 16) ? ' stroke-dasharray="3,3"' : '';
+    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${cLoop}" stroke-width="0.95" stroke-opacity="0.38"${dash}/>`;
+  }
+
+  // Context tunnels (other channels in same entry)
+  if (showOthers) {
+    for (const ot of entry.channels) {
+      if (ot.recordKey === chan.recordKey) continue;
+      const pts = ot.pts.map(p => { const [u, z] = proj(p[0], p[1], p[2]); const [px, py] = toPx(u, z); return [px, py, p[3] * scale]; });
+      const poly = buildRibbon(pts);
+      if (poly) out += `<polygon points="${poly}" fill="${ot.color}" fill-opacity="0.11" stroke="${ot.color}" stroke-opacity="0.24" stroke-width="0.6"/>`;
+    }
+  }
+
+  // Depth-sorted SSEs
+  const draws = sses.map(s => {
+    const [u1, z1, w1] = proj(s.p1[0], s.p1[1], s.p1[2]);
+    const [u2, z2, w2] = proj(s.p2[0], s.p2[1], s.p2[2]);
+    return { w: 0.5 * (w1 + w2), s, u1, z1, u2, z2 };
+  }).sort((a, b) => a.w - b.w);
+
+  const wLo = draws.length ? draws[0].w : 0;
+  const wSpan = Math.max(1, (draws.length ? draws[draws.length - 1].w : 1) - wLo);
+
+  for (const d of draws) {
+    const { s, u1, z1, u2, z2, w } = d;
+    const isLin = linSet.has(s.label);
+    const isTm = s.tmCode === 1, isRe = s.tmCode === 2;
+    const [x1, y1] = toPx(u1, z1), [x2, y2] = toPx(u2, z2);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.max(7, Math.hypot(dx, dy));
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    const baseOp = (focusMode && hasTmOrLin && !isTm && !isRe && !isLin) ? 0.28 : (0.56 + 0.39 * ((w - wLo) / wSpan));
+    const op = baseOp.toFixed(2);
+
+    let fill, stroke, sw;
+    if (isTm) { fill = isLin ? "#0f766e" : "#1b9e77"; stroke = isLin ? "#facc15" : "#064e3b"; sw = isLin ? 2.1 : 0.9; }
+    else if (isRe) { fill = "#0891b2"; stroke = isLin ? "#facc15" : "#155e75"; sw = isLin ? 2.0 : 0.9; }
+    else if (s.type === "s") { fill = isLin ? "#2563eb" : "#60a5fa"; stroke = isLin ? "#facc15" : "#1d4ed8"; sw = isLin ? 1.9 : 0.75; }
+    else { fill = isLin ? "#0d9488" : "#64748b"; stroke = isLin ? "#facc15" : "#334155"; sw = isLin ? 1.9 : 0.75; }
+
+    if (s.type === "h") {
+      const bh = (isTm || isLin) ? 10.5 : 7.5;
+      out += `<rect x="${x1.toFixed(1)}" y="${(y1 - bh / 2).toFixed(1)}" width="${len.toFixed(1)}" height="${bh}" rx="4" ry="4" transform="rotate(${ang.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)})" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}"><title>${escHtml(s.label)} (${s.aChain}:${s.aStart}–${s.aEnd})</title></rect>`;
+    } else {
+      const hw = isLin ? 4.4 : 3.6, head = Math.min(8, len * 0.42), body = Math.max(2, len - head);
+      const pts = `0,${(-hw * 0.6).toFixed(1)} ${body.toFixed(1)},${(-hw * 0.6).toFixed(1)} ${body.toFixed(1)},${(-hw * 1.25).toFixed(1)} ${len.toFixed(1)},0 ${body.toFixed(1)},${(hw * 1.25).toFixed(1)} ${body.toFixed(1)},${(hw * 0.6).toFixed(1)} 0,${(hw * 0.6).toFixed(1)}`;
+      out += `<polygon points="${pts}" transform="translate(${x1.toFixed(1)},${y1.toFixed(1)}) rotate(${ang.toFixed(1)})" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}"><title>${escHtml(s.label)} (${s.aChain}:${s.aStart}–${s.aEnd})</title></polygon>`;
+    }
+    if (isTm || isRe || isLin) {
+      const mx = 0.5 * (x1 + x2), my = 0.5 * (y1 + y2);
+      out += `<text x="${mx.toFixed(1)}" y="${(my + 3).toFixed(1)}" font-size="8.2" font-weight="700" text-anchor="middle" fill="#ffffff" stroke="#0f172a" stroke-width="2.1" paint-order="stroke" pointer-events="none">${escHtml(s.label)}</text>`;
+    }
+  }
+
+  // Selected channel ribbon + centerline + landmarks
+  const selPts = chan.pts.map(p => { const [u, z] = proj(p[0], p[1], p[2]); const [px, py] = toPx(u, z); return [px, py, p[3] * scale]; });
+  const polySel = buildRibbon(selPts);
+  const pathD = selPts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(" ");
+  if (polySel) out += `<polygon points="${polySel}" fill="${chan.color}" fill-opacity="0.48" stroke="${chan.color}" stroke-width="1.6"/>`;
+  if (pathD) out += `<path d="${pathD}" fill="none" stroke="${chan.color}" stroke-width="2.2" stroke-linecap="round"/>`;
+  if (selPts.length) {
+    const [ox, oy] = selPts[0];
+    out += `<polygon points="${ox.toFixed(1)},${(oy - 5).toFixed(1)} ${(ox + 5).toFixed(1)},${oy.toFixed(1)} ${ox.toFixed(1)},${(oy + 5).toFixed(1)} ${(ox - 5).toFixed(1)},${oy.toFixed(1)}" fill="#fef08a" stroke="#0f172a" stroke-width="1.3"><title>Origin (D=0 Å)</title></polygon>`;
+    const [ex, ey] = selPts[selPts.length - 1];
+    out += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" fill="${chan.color}" stroke="#ffffff" stroke-width="1.6"><title>Výstup (${chan.feat.exit_class})</title></circle>`;
+    const bi = Math.min(Math.max(0, chan.bnIdx), selPts.length - 1);
+    const [bx, by, br] = selPts[bi];
+    out += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${Math.max(5, br + 1.6).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="3,2"><title>Bottleneck minR=${chan.feat.min_radius_A} Å</title></circle>`;
+  }
+
+  out += `</g>`;
+
+  // 10 Å scale bar
+  const sbLen = 10 * scale;
+  out += `<line x1="${padL + 6}" y1="${H - 9}" x2="${(padL + 6 + sbLen).toFixed(1)}" y2="${H - 9}" stroke="${cMuted}" stroke-width="2"/>`;
+  out += `<text x="${(padL + 11 + sbLen).toFixed(1)}" y="${H - 5.5}" font-size="9" fill="${cMuted}">10 Å</text>`;
+  if (forExport) {
+    out += `<text x="${padL + 6}" y="14" font-size="10.5" font-weight="700" fill="#0f172a">${escHtml(entry.entryId.toUpperCase())} · ${escHtml(chan.groupShort)} #${escHtml(chan.id)} · L=${chan.feat.length_A} Å · minR=${chan.feat.min_radius_A} Å · φ=${phiDeg}°</text>`;
+  }
+  out += `</svg>`;
+  return out;
+}
+
+function renderProfileSpark(chan) {
+  const pts = chan.pts;
+  const W = 320, H = 74, padL = 28, padR = 10, padT = 8, padB = 15;
+  const maxD = Math.max(1, pts[pts.length - 1][4]);
+  const maxR = Math.max(2.5, Math.ceil(Math.max(...pts.map(p => Math.max(p[3], p[5]))) * 1.12));
+  const sx = d => padL + (d / maxD) * (W - padL - padR);
+  const sy = r => H - padB - (r / maxR) * (H - padT - padB);
+  const lineR = pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p[4]).toFixed(1)},${sy(p[3]).toFixed(1)}`).join(" ");
+  const lineF = pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p[4]).toFixed(1)},${sy(p[5]).toFixed(1)}`).join(" ");
+  const area = `${lineR} L${sx(pts[pts.length - 1][4]).toFixed(1)},${H - padB} L${sx(pts[0][4]).toFixed(1)},${H - padB} Z`;
+  const bn = pts[Math.min(Math.max(0, chan.bnIdx), pts.length - 1)];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block;">
+    <line x1="${padL}" y1="${sy(1.4).toFixed(1)}" x2="${W - padR}" y2="${sy(1.4).toFixed(1)}" stroke="var(--bdr)" stroke-dasharray="2,2"/>
+    <path d="${area}" fill="${chan.color}" fill-opacity="0.22"/>
+    <path d="${lineF}" fill="none" stroke="${chan.color}" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <path d="${lineR}" fill="none" stroke="${chan.color}" stroke-width="2"/>
+    <circle cx="${sx(bn[4]).toFixed(1)}" cy="${sy(bn[3]).toFixed(1)}" r="3.6" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+    <text x="${padL - 4}" y="${sy(maxR) + 4}" font-size="8.5" text-anchor="end" fill="var(--muted)">${maxR}Å</text>
+    <text x="${padL - 4}" y="${H - padB}" font-size="8.5" text-anchor="end" fill="var(--muted)">0</text>
+    <text x="${W - padR}" y="${H - 2}" font-size="8.5" text-anchor="end" fill="var(--muted)">${maxD.toFixed(1)} Å</text>
+    <text x="${padL}" y="${H - 2}" font-size="8.5" fill="var(--muted)">0 Å (— R, -- FreeR)</text>
+  </svg>`;
+}
+
+async function svgToPngBase64(entry, chan, phiDeg) {
+  const W = 820, H = 550;
+  const svgStr = render2DProtsSVG(entry, chan, phiDeg, W, H, true);
+  const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("Nepodařilo se rasterizovat 2DProts SVG do PNG"));
+      img.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = W * 2;
+    canvas.height = H * 2;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(2, 2);
+    ctx.drawImage(img, 0, 0, W, H);
+    return canvas.toDataURL("image/png");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// ============================================================================
+// Synchronized 3D Mol* Engine (MolViewSpec + Smooth Tubular Tunnel Meshes)
+// ============================================================================
+function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function vCross(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+function vNorm(a) {
+  const l = Math.hypot(a[0], a[1], a[2]);
+  return l > 1e-8 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 1];
+}
+
+function buildTunnelMesh3D(rawPts, nSides = 14, minRad = 0.35) {
+  if (!rawPts || rawPts.length < 2) return null;
+  const pts = [rawPts[0]];
+  for (let i = 1; i < rawPts.length - 1; i++) {
+    const prev = pts[pts.length - 1], cur = rawPts[i];
+    if (Math.hypot(cur[0] - prev[0], cur[1] - prev[1], cur[2] - prev[2]) >= 0.12) pts.push(cur);
+  }
+  const last = rawPts[rawPts.length - 1];
+  const prevLast = pts[pts.length - 1];
+  if (Math.hypot(last[0] - prevLast[0], last[1] - prevLast[1], last[2] - prevLast[2]) >= 0.05 || pts.length === 1) {
+    pts.push(last);
+  }
+  const n = pts.length;
+  if (n < 2) return null;
+
+  // Unit tangents + Bishop parallel-transport orthonormal frames (twist-free)
+  const T = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    T[i] = vNorm(vSub(b, a));
+  }
+  const N = new Array(n), B = new Array(n);
+  const ref0 = Math.abs(T[0][0]) < 0.85 ? [1, 0, 0] : [0, 1, 0];
+  N[0] = vNorm(vCross(T[0], ref0));
+  B[0] = vNorm(vCross(T[0], N[0]));
+  for (let i = 1; i < n; i++) {
+    const d = vDot(N[i - 1], T[i]);
+    const proj = [N[i - 1][0] - d * T[i][0], N[i - 1][1] - d * T[i][1], N[i - 1][2] - d * T[i][2]];
+    const pl = Math.hypot(proj[0], proj[1], proj[2]);
+    if (pl > 1e-4) {
+      N[i] = [proj[0] / pl, proj[1] / pl, proj[2] / pl];
+    } else {
+      const ref = Math.abs(T[i][0]) < 0.85 ? [1, 0, 0] : [0, 1, 0];
+      N[i] = vNorm(vCross(T[i], ref));
+    }
+    B[i] = vNorm(vCross(T[i], N[i]));
+  }
+
+  const vertices = [];
+  const indices = [];
+  const cosA = [], sinA = [];
+  for (let k = 0; k < nSides; k++) {
+    const th = (2 * Math.PI * k) / nSides;
+    cosA.push(Math.cos(th));
+    sinA.push(Math.sin(th));
+  }
+  const r3 = v => Number(v.toFixed(3));
+
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const rad = Math.max(minRad, Number(p[3] ?? minRad));
+    const ni = N[i], bi = B[i];
+    for (let k = 0; k < nSides; k++) {
+      const ca = cosA[k], sa = sinA[k];
+      vertices.push(
+        r3(p[0] + rad * (ca * ni[0] + sa * bi[0])),
+        r3(p[1] + rad * (ca * ni[1] + sa * bi[1])),
+        r3(p[2] + rad * (ca * ni[2] + sa * bi[2]))
+      );
+    }
+  }
+
+  for (let i = 0; i < n - 1; i++) {
+    const base0 = i * nSides;
+    const base1 = (i + 1) * nSides;
+    for (let k = 0; k < nSides; k++) {
+      const k2 = (k + 1) % nSides;
+      const a0 = base0 + k, a1 = base0 + k2;
+      const b0 = base1 + k, b1 = base1 + k2;
+      indices.push(a0, b0, a1, a1, b0, b1);
+    }
+  }
+
+  // Smooth rounded start & end caps
+  const rStart = Math.max(minRad, Number(pts[0][3] ?? minRad)) * 0.65;
+  const startPoleIdx = vertices.length / 3;
+  vertices.push(
+    r3(pts[0][0] - rStart * T[0][0]),
+    r3(pts[0][1] - rStart * T[0][1]),
+    r3(pts[0][2] - rStart * T[0][2])
+  );
+  for (let k = 0; k < nSides; k++) {
+    indices.push(startPoleIdx, (k + 1) % nSides, k);
+  }
+
+  const rEnd = Math.max(minRad, Number(pts[n - 1][3] ?? minRad)) * 0.65;
+  const endPoleIdx = vertices.length / 3;
+  const lastRing = (n - 1) * nSides;
+  vertices.push(
+    r3(pts[n - 1][0] + rEnd * T[n - 1][0]),
+    r3(pts[n - 1][1] + rEnd * T[n - 1][1]),
+    r3(pts[n - 1][2] + rEnd * T[n - 1][2])
+  );
+  for (let k = 0; k < nSides; k++) {
+    indices.push(endPoleIdx, lastRing + k, lastRing + ((k + 1) % nSides));
+  }
+
+  return { vertices, indices };
+}
+
+function buildMvsScene(entry, chan, focusTunnel = false) {
+  const bg = (settings.theme === "light") ? "#f8fafc" : "#0b1120";
+  const structChildren = [
+    {
+      kind: "component",
+      params: { selector: "polymer" },
+      children: [
+        {
+          kind: "representation",
+          params: { type: "cartoon" },
+          children: [
+            { kind: "color", params: { color: settings.theme === "light" ? "#64748b" : "#94a3b8" } },
+            { kind: "opacity", params: { opacity: 0.78 } },
+          ],
+        },
+      ],
+    },
+    {
+      kind: "component",
+      params: { selector: "ligand" },
+      children: [
+        { kind: "representation", params: { type: "ball_and_stick" } },
+      ],
+    },
+  ];
+
+  // Highlight tunnel-lining residues as gold ball-and-stick
+  if (showMolLining && chan.liningSet && chan.liningSet.size > 0) {
+    const resSelectors = [];
+    for (const key of chan.liningSet) {
+      const [chId, seqStr] = key.split(":");
+      const seqNum = parseInt(seqStr, 10);
+      if (chId && Number.isFinite(seqNum)) {
+        resSelectors.push({ auth_asym_id: chId, auth_seq_id: seqNum });
+      }
+    }
+    if (resSelectors.length) {
+      structChildren.push({
+        kind: "component",
+        params: { selector: resSelectors },
+        children: [
+          {
+            kind: "representation",
+            params: { type: "ball_and_stick" },
+            children: [
+              { kind: "color", params: { color: "#facc15" } },
+            ],
+          },
+        ],
+      });
+    }
+  }
+
+  const rootChildren = [
+    { kind: "canvas", params: { background_color: bg } },
+    {
+      kind: "download",
+      params: { url: entry.structureCifUrl },
+      children: [
+        {
+          kind: "parse",
+          params: { format: "mmcif" },
+          children: [
+            {
+              kind: "structure",
+              params: { type: "model" },
+              children: structChildren,
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
+  // Selected 3D tunnel surface mesh
+  const selMesh = buildTunnelMesh3D(chan.rawPts, 14, 0.35);
+  if (selMesh) {
+    const selTip = `${chan.groupShort} #${chan.id} · L=${chan.feat.length_A} Å · minR=${chan.feat.min_radius_A} Å · hy=${chan.feat.hydropathy}`;
+    const selPrimChildren = [
+      {
+        kind: "primitive",
+        params: {
+          kind: "mesh",
+          vertices: selMesh.vertices,
+          indices: selMesh.indices,
+          color: chan.color,
+          tooltip: selTip,
+          show_triangles: true,
+          show_wireframe: false,
+        },
+      },
+    ];
+    if (focusTunnel) {
+      selPrimChildren.push({ kind: "focus", params: {} });
+    }
+    rootChildren.push({
+      kind: "primitives",
+      params: { opacity: 0.78, color: chan.color, tooltip: selTip },
+      children: selPrimChildren,
+    });
+  }
+
+  // Landmarks: Origin (yellow sphere), Bottleneck (red sphere), Exit (colored sphere)
+  if (chan.rawPts && chan.rawPts.length >= 2) {
+    const p0 = chan.rawPts[0];
+    const pEnd = chan.rawPts[chan.rawPts.length - 1];
+    const pBn = chan.rawPts[Math.min(Math.max(0, chan.bnIdx), chan.rawPts.length - 1)];
+    const bnR = Math.max(0.55, Number(pBn[3] ?? 0.6));
+    rootChildren.push({
+      kind: "primitives",
+      params: { opacity: 0.95 },
+      children: [
+        {
+          kind: "primitive",
+          params: {
+            kind: "ellipsoid",
+            center: [p0[0], p0[1], p0[2]],
+            radius: [0.95, 0.95, 0.95],
+            color: "#fef08a",
+            tooltip: `Origin (D=0 Å, R=${Number(p0[3]).toFixed(2)} Å)`,
+          },
+        },
+        {
+          kind: "primitive",
+          params: {
+            kind: "ellipsoid",
+            center: [pBn[0], pBn[1], pBn[2]],
+            radius: [bnR + 0.18, bnR + 0.18, bnR + 0.18],
+            color: "#ef4444",
+            tooltip: `Bottleneck minR=${chan.feat.min_radius_A} Å (D=${Number(pBn[4]).toFixed(1)} Å)`,
+          },
+        },
+        {
+          kind: "primitive",
+          params: {
+            kind: "ellipsoid",
+            center: [pEnd[0], pEnd[1], pEnd[2]],
+            radius: [0.85, 0.85, 0.85],
+            color: "#ffffff",
+            tooltip: `Výstup (${chan.feat.exit_class}, D=${chan.feat.length_A} Å)`,
+          },
+        },
+      ],
+    });
+  }
+
+  // Context tunnels (other channels in same structure, subtle translucent meshes)
+  if (showOthers && entry.channels.length > 1) {
+    const othChildren = [];
+    let added = 0;
+    for (const ot of entry.channels) {
+      if (ot.recordKey === chan.recordKey) continue;
+      if (added >= 18) break; // keep 3D responsive on entries with 50+ tunnels
+      const m = buildTunnelMesh3D(ot.rawPts, 8, 0.3);
+      if (m) {
+        othChildren.push({
+          kind: "primitive",
+          params: {
+            kind: "mesh",
+            vertices: m.vertices,
+            indices: m.indices,
+            color: ot.color,
+            tooltip: `${ot.groupShort} #${ot.id} (L=${ot.feat.length_A} Å, minR=${ot.feat.min_radius_A} Å)`,
+            show_triangles: true,
+          },
+        });
+        added++;
+      }
+    }
+    if (othChildren.length) {
+      rootChildren.push({
+        kind: "primitives",
+        params: { opacity: 0.16 },
+        children: othChildren,
+      });
+    }
+  }
+
+  // 3D Membrane Bilayer Discs (for OPM & TmAlphaFold membrane proteins)
+  if (showMolMembrane && entry.isMembrane && entry.invTransformFn) {
+    const [mx, my] = entry.membraneCenterM || [0, 0];
+    const R = entry.membraneRadius || 32;
+    const zh = entry.zHalf || 15;
+    const cTop = entry.invTransformFn([mx, my, zh]);
+    const cBot = entry.invTransformFn([mx, my, -zh]);
+    const c0 = entry.invTransformFn([mx, my, 0]);
+    const vMaj = vSub(entry.invTransformFn([mx + R, my, 0]), c0);
+    const vMin = vSub(entry.invTransformFn([mx, my + R, 0]), c0);
+    rootChildren.push({
+      kind: "primitives",
+      params: { opacity: 0.19, color: "#f59e0b" },
+      children: [
+        {
+          kind: "primitive",
+          params: {
+            kind: "ellipse",
+            center: cTop,
+            major_axis: vMaj,
+            minor_axis: vMin,
+            as_circle: true,
+            color: "#38bdf8",
+            tooltip: `EC / Outer membrane leaflet (+${zh.toFixed(1)} Å)`,
+          },
+        },
+        {
+          kind: "primitive",
+          params: {
+            kind: "ellipse",
+            center: cBot,
+            major_axis: vMaj,
+            minor_axis: vMin,
+            as_circle: true,
+            color: "#f59e0b",
+            tooltip: `IC / Inner membrane leaflet (-${zh.toFixed(1)} Å)`,
+          },
+        },
+      ],
+    });
+  }
+
+  return {
+    metadata: { version: "1", timestamp: new Date().toISOString() },
+    root: { kind: "root", children: rootChildren },
+  };
+}
+
+function setMolstarOverlay(show, text = "") {
+  const ov = document.getElementById("molstarOverlay");
+  if (!ov) return;
+  ov.classList.toggle("hidden", !show);
+  if (text) ov.textContent = text;
+}
+
+async function ensureMolstarViewer() {
+  if (molViewer) return molViewer;
+  if (molInitPromise) return molInitPromise;
+  molInitPromise = (async () => {
+    // Wait briefly if deferred CDN script is still loading
+    for (let i = 0; i < 40 && typeof window.molstar === "undefined"; i++) {
+      await new Promise(r => setTimeout(r, 150));
+    }
+    if (typeof window.molstar === "undefined" || !window.molstar.Viewer) {
+      setMolstarOverlay(true, "Mol* CDN není dostupný (offline režim) — 2DProts funguje dál plně.");
+      return null;
+    }
+    const host = document.getElementById("molstarHost");
+    if (!host) return null;
+    const bg = settings.theme === "light" ? "#f8fafc" : "#0b1120";
+    molViewer = await window.molstar.Viewer.create(host, {
+      layoutIsExpanded: false,
+      layoutShowControls: false,
+      layoutShowRemoteState: false,
+      layoutShowSequence: false,
+      layoutShowLog: false,
+      layoutShowLeftPanel: false,
+      viewportShowExpand: true,
+      viewportShowReset: true,
+      viewportShowScreenshotControls: true,
+      viewportShowSettings: false,
+      viewportShowSelectionMode: false,
+      viewportBackgroundColor: bg,
+    });
+    return molViewer;
+  })();
+  try {
+    return await molInitPromise;
+  } catch (err) {
+    molInitPromise = null;
+    setMolstarOverlay(true, "Chyba inicializace Mol*: " + err.message);
+    return null;
+  }
+}
+
+async function updateMolstar3D(forceFocus = false) {
+  const btn3d = document.getElementById("btnDl3dPng");
+  if (vizMode === "2d" || !currentEntry) {
+    if (btn3d) btn3d.disabled = true;
+    return;
+  }
+  const ch = getSelectedChannel();
+  if (!ch) {
+    if (btn3d) btn3d.disabled = true;
+    setMolstarOverlay(true, "Žádný kanál k zobrazení.");
+    return;
+  }
+
+  const seq = ++molRenderSeq;
+  setMolstarOverlay(true, `Načítám 3D strukturu a tunel #${ch.id} v Mol*...`);
+  const viewer = await ensureMolstarViewer();
+  if (!viewer || seq !== molRenderSeq) return;
+
+  const entryKey = `${currentEntry.src}:${currentEntry.entryId}`;
+  const sameEntry = molLastEntryId === entryKey;
+  const focusTunnel = forceFocus || !sameEntry;
+  try {
+    const mvs = buildMvsScene(currentEntry, ch, focusTunnel);
+    await viewer.loadMvsData(JSON.stringify(mvs), "mvsj", {
+      replaceExisting: true,
+      keepCamera: sameEntry && !forceFocus,
+    });
+    if (seq !== molRenderSeq) return;
+    molLastEntryId = entryKey;
+    setMolstarOverlay(false);
+    if (btn3d) btn3d.disabled = false;
+  } catch (err) {
+    if (seq !== molRenderSeq) return;
+    setMolstarOverlay(true, "Chyba 3D scény Mol*: " + err.message);
+  }
+}
+
+async function captureMolstarPngDataUri() {
+  if (!molViewer || vizMode === "2d") return null;
+  try {
+    const helper = molViewer.plugin?.helpers?.viewportScreenshot;
+    if (helper && typeof helper.getImageDataUri === "function") {
+      return await helper.getImageDataUri();
+    }
+    const canvas = document.querySelector("#molstarHost canvas");
+    return canvas ? canvas.toDataURL("image/png") : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function buildSlideImageBase64(entry, chan, phiDeg) {
+  const mode = document.getElementById("slideImgMode")?.value || "both";
+  if (mode === "3d") {
+    const png3d = await captureMolstarPngDataUri();
+    if (png3d) return png3d;
+    return await svgToPngBase64(entry, chan, phiDeg);
+  }
+  const png2d = await svgToPngBase64(entry, chan, phiDeg);
+  if (mode === "2d") return png2d;
+
+  // Composite side-by-side: 2DProts (left) + 3D Mol* (right)
+  const png3d = await captureMolstarPngDataUri();
+  if (!png3d) return png2d;
+  const loadImg = (src) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+  try {
+    const [img2d, img3d] = await Promise.all([loadImg(png2d), loadImg(png3d)]);
+    const W = 1640, H = 1100;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    // Left half: 2DProts
+    const leftW = 840, rightW = W - leftW - 12;
+    const scale2d = Math.min(leftW / img2d.width, H / img2d.height);
+    const dw2 = img2d.width * scale2d, dh2 = img2d.height * scale2d;
+    ctx.drawImage(img2d, (leftW - dw2) / 2, (H - dh2) / 2, dw2, dh2);
+    // Subtle vertical divider
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(leftW + 4, 24, 2, H - 48);
+    // Right half: 3D Mol*
+    const scale3d = Math.min(rightW / img3d.width, (H - 36) / img3d.height);
+    const dw3 = img3d.width * scale3d, dh3 = img3d.height * scale3d;
+    ctx.drawImage(img3d, leftW + 10 + (rightW - dw3) / 2, (H - dh3) / 2, dw3, dh3);
+    return canvas.toDataURL("image/png");
+  } catch (_) {
+    return png2d;
+  }
+}
+
+function setVizMode(mode) {
+  vizMode = mode;
+  const split = document.getElementById("vizSplit");
+  const p2 = document.getElementById("pane2d");
+  const p3 = document.getElementById("pane3d");
+  split.className = `viz-split mode-${mode}`;
+  p2.classList.toggle("hidden", mode === "3d");
+  p3.classList.toggle("hidden", mode === "2d");
+  ["vizBoth", "viz2d", "viz3d"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.classList.toggle("active", b.dataset.viz === mode);
+  });
+  if (mode !== "2d") {
+    setTimeout(() => {
+      if (molViewer && typeof molViewer.handleResize === "function") molViewer.handleResize();
+      updateMolstar3D(false);
+    }, 40);
+  }
+}
+
+// ============================================================================
+// UI Rendering: Entry, Channels, Curation Form, Catalog, Log & ML Analytics
+// ============================================================================
+function getVisibleChannels() {
+  if (!currentEntry) return [];
+  if (currentGroupFilter === "all") return currentEntry.channels;
+  return currentEntry.channels.filter(c => c.group === currentGroupFilter);
+}
+
+function getSelectedChannel() {
+  const list = getVisibleChannels();
+  if (!list.length) return null;
+  if (currentChanIdx >= list.length) currentChanIdx = list.length - 1;
+  if (currentChanIdx < 0) currentChanIdx = 0;
+  return list[currentChanIdx];
+}
+
+function getReview(key) {
+  return reviews[key] || null;
+}
+
+function renderEntryUI() {
+  if (!currentEntry) return;
+  const e = currentEntry;
+  document.getElementById("entryTitle").textContent =
+    `${e.entryId.toUpperCase()}${e.gene ? " (" + e.gene + ")" : ""}${e.uniprotId && e.uniprotId !== e.entryId ? " · " + e.uniprotId : ""}`;
+  document.getElementById("entrySubtitle").textContent = e.proteinTitle || e.entryFunction || "";
+  document.getElementById("cdbExtLink").href = e.cdbUrl;
+
+  const mb = document.getElementById("membraneBadge");
+  mb.classList.remove("hidden");
+  if (e.isMembrane) {
+    mb.textContent = `Membrána ±${e.zHalf.toFixed(1)} Å · ${e.membraneSource}`;
+    mb.style.borderColor = "#d97706"; mb.style.color = "#f59e0b";
+  } else {
+    mb.textContent = `Rozpustný / PCA · ${e.sses.length} SSE`;
+    mb.style.borderColor = "var(--bdr)"; mb.style.color = "var(--muted)";
+  }
+
+  // Group dropdown
+  const groups = Array.from(new Set(e.channels.map(c => c.group)));
+  const gSel = document.getElementById("groupFilter");
+  gSel.innerHTML = `<option value="all">Všechny skupiny (${e.channels.length})</option>` +
+    groups.map(g => {
+      const cnt = e.channels.filter(c => c.group === g).length;
+      const lbl = GROUP_META[g]?.short || g;
+      return `<option value="${g}">${lbl} (${cnt})</option>`;
+    }).join("");
+  gSel.value = currentGroupFilter;
+
+  renderChannelList();
+  renderSelectedChannel();
+}
+
+function renderChannelList() {
+  const list = getVisibleChannels();
+  document.getElementById("chanCount").textContent = String(list.length);
+  const grid = document.getElementById("chanGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:10px;text-align:center;">Žádné kanály v této kategorii.</div>`;
+    return;
+  }
+  const sel = getSelectedChannel();
+  grid.innerHTML = list.map((ch, idx) => {
+    const rev = getReview(ch.recordKey);
+    const vDot = rev?.verdict === "true_tunnel" ? "#10b981" : rev?.verdict === "artifact" ? "#ef4444" : rev?.verdict === "uncertain" ? "#f59e0b" : "transparent";
+    const syncMark = rev?.synced ? "☁" : (rev?.verdict ? "•" : "");
+    const active = sel && sel.recordKey === ch.recordKey ? "active" : "";
+    const lbl = rev?.tunnel_label || ch.existingName || `${ch.groupShort} #${ch.id}`;
+    return `<button class="chan-btn ${active}" data-cidx="${idx}">
+      <div class="chan-top">
+        <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">
+          <span class="dot" style="background:${ch.color};"></span>
+          <strong style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(lbl)}</strong>
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:3px;">
+          <span class="muted" style="font-size:10px;">${syncMark}</span>
+          <span class="dot" style="background:${vDot};border:1px solid ${vDot === "transparent" ? "var(--bdr)" : vDot};"></span>
+        </span>
+      </div>
+      <div class="mono muted" style="font-size:10.5px;">
+        ${ch.groupTag} #${escHtml(ch.id)} · L=${ch.feat.length_A}Å · minR=${ch.feat.min_radius_A}Å
+      </div>
+    </button>`;
+  }).join("");
+
+  grid.querySelectorAll(".chan-btn").forEach(b => b.addEventListener("click", () => {
+    currentChanIdx = Number(b.dataset.cidx);
+    const ch = getSelectedChannel();
+    if (ch) {
+      const rev = getReview(ch.recordKey);
+      currentPhi = rev?.phi_deg ?? ch.bestPhi;
+    }
+    renderChannelList();
+    renderSelectedChannel();
+  }));
+}
+
+function renderSelectedChannel() {
+  const ch = getSelectedChannel();
+  const stage = document.getElementById("svgStage");
+  document.getElementById("btnDlSvg").disabled = !ch;
+  document.getElementById("btnDlPng").disabled = !ch;
+
+  if (!ch) {
+    stage.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);">Tato struktura nemá ve zvolené skupině žádné kanály.</div>`;
+    document.getElementById("curChanBadge").textContent = "—";
+    return;
+  }
+
+  document.getElementById("phiSlider").value = currentPhi;
+  document.getElementById("phiVal").textContent = `${currentPhi}°`;
+  stage.innerHTML = render2DProtsSVG(currentEntry, ch, currentPhi, 740, 420, false);
+  updateMolstar3D(false);
+
+  document.getElementById("curChanBadge").textContent = `${ch.groupTag} #${ch.id}`;
+  document.getElementById("sparkHost").innerHTML = renderProfileSpark(ch);
+  document.getElementById("sparkMeta").textContent = `L=${ch.feat.length_A} Å · minR=${ch.feat.min_radius_A} Å`;
+
+  // Existing ChannelsDB annotation box
+  const exBox = document.getElementById("existingCdbBox");
+  if (ch.existingName || ch.existingDesc) {
+    exBox.classList.remove("hidden");
+    exBox.innerHTML = `<div style="font-weight:700;color:var(--accent);">ChannelsDB anotace: ${escHtml(ch.existingName || "—")}</div>` +
+      (ch.existingDesc ? `<div class="muted" style="margin-top:2px;">${escHtml(ch.existingDesc)}</div>` : "");
+  } else {
+    exBox.classList.add("hidden");
+  }
+
+  // Properties grid
+  const f = ch.feat;
+  document.getElementById("propsGrid").innerHTML = `
+    <div><span class="muted">Délka:</span> ${f.length_A} Å</div>
+    <div><span class="muted">minR / free:</span> ${f.min_radius_A} / ${f.min_free_radius_A}</div>
+    <div><span class="muted">maxR:</span> ${f.max_radius_A} Å</div>
+    <div><span class="muted">BN ratio:</span> ${f.bottleneck_ratio}</div>
+    <div><span class="muted">Straightness:</span> ${f.straightness}</div>
+    <div><span class="muted">Hydropathy:</span> ${f.hydropathy >= 0 ? "+" : ""}${f.hydropathy}</div>
+    <div><span class="muted">Hydrophob.:</span> ${f.hydrophobicity}</div>
+    <div><span class="muted">Charge:</span> ${f.charge}</div>
+    <div><span class="muted">Polarity:</span> ${f.polarity}</div>
+    <div><span class="muted">Mutability:</span> ${f.mutability}</div>
+    <div><span class="muted">Výstup:</span> ${f.exit_class}</div>
+    <div><span class="muted">${f.mean_lining_plddt !== "" ? "pLDDT:" : "B-factor:"}</span> ${f.mean_lining_plddt !== "" ? f.mean_lining_plddt : (f.mean_lining_bfactor || "—")}</div>
+  `;
+  document.getElementById("liningSseLine").innerHTML =
+    `Lemující SSE (${f.n_lining_sses}, reziduí ${f.n_lining_residues}): <span class="mono" style="color:var(--fg);">${escHtml(f.lining_sses || "—")}</span>`;
+
+  // Populate curation form from saved review (or clean defaults)
+  const rev = getReview(ch.recordKey);
+  syncFormButtons(rev);
+  document.getElementById("tunnelLabelInp").value = rev?.tunnel_label ?? ch.existingName ?? "";
+  document.getElementById("tunnelDescInp").value = rev?.description ?? "";
+
+  const statusBox = document.getElementById("syncStatusBox");
+  if (rev?.synced) {
+    statusBox.className = "status-banner status-ok";
+    const links = [];
+    if (rev.slide_url) links.push(`<a href="${escHtml(rev.slide_url)}" target="_blank" rel="noopener">Otevřít slide ↗</a>`);
+    if (rev.sheet_row) links.push(`Sheets řádek #${rev.sheet_row}`);
+    statusBox.innerHTML = `✓ Synchronizováno s Google${links.length ? " · " + links.join(" · ") : ""}`;
+  } else if (rev?.verdict) {
+    statusBox.className = "status-banner status-info";
+    statusBox.textContent = "Uloženo lokálně — klikněte na „☁ Uložit do GSlides + GSheets“ pro odeslání.";
+  } else {
+    statusBox.className = "status-banner hidden";
+  }
+}
+
+function syncFormButtons(rev) {
+  const v = rev?.verdict || "";
+  document.getElementById("vTrue").className = v === "true_tunnel" ? "btn btn-ok" : "btn";
+  document.getElementById("vUnc").className = v === "uncertain" ? "btn btn-warn" : "btn";
+  document.getElementById("vArt").className = v === "artifact" ? "btn btn-bad" : "btn";
+
+  const activeFlags = new Set(rev?.flags || []);
+  document.getElementById("bioTagsWrap").innerHTML = BIO_FLAGS.map(f =>
+    `<button class="tag-chip ${activeFlags.has(f.id) ? "on-bio" : ""}" data-flag="${f.id}">${f.label}</button>`
+  ).join("");
+  document.getElementById("artTagsWrap").innerHTML = ART_FLAGS.map(f =>
+    `<button class="tag-chip ${activeFlags.has(f.id) ? "on-art" : ""}" data-flag="${f.id}">${f.label}</button>`
+  ).join("");
+
+  document.querySelectorAll("#bioTagsWrap .tag-chip, #artTagsWrap .tag-chip").forEach(btn => {
+    btn.addEventListener("click", () => toggleFlag(btn.dataset.flag));
+  });
+}
+
+function buildRecordFromCurrent(overrides = {}) {
+  const ch = getSelectedChannel();
+  if (!currentEntry || !ch) return null;
+  const prev = getReview(ch.recordKey) || {};
+  const flags = overrides.flags ?? prev.flags ?? [];
+  const verdict = overrides.verdict !== undefined ? overrides.verdict : (prev.verdict || "");
+  return {
+    record_key: ch.recordKey,
+    updated_at: new Date().toISOString(),
+    curator: settings.curator || "",
+    source_db: currentEntry.src,
+    entry_id: currentEntry.entryId,
+    uniprot_id: currentEntry.uniprotId || "",
+    gene: currentEntry.gene || "",
+    protein_title: currentEntry.proteinTitle || "",
+    channel_group: ch.group,
+    channel_id: ch.id,
+    channel_type: ch.type,
+    existing_cdb_name: ch.existingName || "",
+    verdict,
+    tunnel_label: overrides.tunnel_label !== undefined ? overrides.tunnel_label : document.getElementById("tunnelLabelInp").value.trim(),
+    description: overrides.description !== undefined ? overrides.description : document.getElementById("tunnelDescInp").value.trim(),
+    flags,
+    phi_deg: currentPhi,
+    channelsdb_url: currentEntry.cdbUrl,
+    ...ch.feat,
+    synced: false,
+    slide_url: prev.slide_url || "",
+    sheet_row: prev.sheet_row || null,
+  };
+}
+
+function upsertLocalReview(overrides = {}) {
+  const rec = buildRecordFromCurrent(overrides);
+  if (!rec) return null;
+  reviews[rec.record_key] = rec;
+  saveReviews();
+  updateGlobalCounters();
+  syncFormButtons(rec);
+  renderChannelList();
+  if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
+  return rec;
+}
+
+function toggleFlag(flagId) {
+  const ch = getSelectedChannel();
+  if (!ch) return;
+  const prev = getReview(ch.recordKey);
+  const set = new Set(prev?.flags || []);
+  if (set.has(flagId)) set.delete(flagId); else set.add(flagId);
+  upsertLocalReview({ flags: Array.from(set) });
+}
+
+function updateGlobalCounters() {
+  const all = Object.values(reviews);
+  const nTrue = all.filter(r => r.verdict === "true_tunnel").length;
+  const nUnc = all.filter(r => r.verdict === "uncertain").length;
+  const nArt = all.filter(r => r.verdict === "artifact").length;
+  const nUnsync = all.filter(r => !r.synced).length;
+  document.getElementById("hdrCounters").textContent = `✓ ${nTrue} · ? ${nUnc} · ✕ ${nArt} (celkem ${all.length})`;
+  document.getElementById("unsyncedCount").textContent = String(nUnsync);
+}
+
+// ============================================================================
+// Google Apps Script Webhook Sync (Slides + Sheets)
+// ============================================================================
+async function pushRecordToGoogle(rec, includeImage = true) {
+  const url = (settings.webhookUrl || "").trim();
+  if (!url) {
+    const sb = document.getElementById("syncStatusBox");
+    sb.className = "status-banner status-err";
+    sb.innerHTML = `Není nastavena URL Google Apps Script webhooku — otevřete <strong>⚙ Google Slides &amp; Sheets</strong> (hodnocení je bezpečně uloženo lokálně).`;
+    return { ok: false, error: "missing_webhook" };
+  }
+  const targets = {
+    slides: document.getElementById("tgtSlides").checked,
+    sheets: document.getElementById("tgtSheets").checked,
+  };
+  const payload = { ...rec, targets, token: settings.token || "" };
+  if (includeImage && targets.slides && currentEntry && getSelectedChannel()?.recordKey === rec.record_key) {
+    payload.image_png_base64 = await buildSlideImageBase64(currentEntry, getSelectedChannel(), currentPhi);
+  }
+  // Content-Type: text/plain avoids CORS preflight OPTIONS on Google Apps Script Web Apps
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+  });
+  const data = await resp.json();
+  if (!data.ok) throw new Error(data.error || "Neznámá chyba webhooku");
+
+  const r0 = (data.results || [])[0] || {};
+  reviews[rec.record_key] = {
+    ...reviews[rec.record_key],
+    synced: true,
+    slide_url: r0.slide_url || reviews[rec.record_key]?.slide_url || "",
+    sheet_row: r0.sheet_row ?? reviews[rec.record_key]?.sheet_row ?? null,
+  };
+  if (data.slides_url) settings.slidesUrl = data.slides_url;
+  if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
+  saveReviews();
+  saveSettings();
+  updateGlobalCounters();
+  renderChannelList();
+  return data;
+}
+
+async function handleSaveCurrentToGoogle() {
+  const rec = upsertLocalReview({});
+  if (!rec) return;
+  const sb = document.getElementById("syncStatusBox");
+  sb.className = "status-banner status-info";
+  sb.innerHTML = `<span class="spinner"></span> Renderuji 2DProts PNG a ukládám do Google Slides + Sheets...`;
+  try {
+    const data = await pushRecordToGoogle(rec, true);
+    if (!data.ok) return;
+    const saved = reviews[rec.record_key];
+    const parts = [];
+    if (saved.slide_url) parts.push(`<a href="${escHtml(saved.slide_url)}" target="_blank" rel="noopener">Otevřít slide ↗</a>`);
+    if (saved.sheet_row && settings.sheetsUrl) parts.push(`<a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">Sheets řádek #${saved.sheet_row} ↗</a>`);
+    else if (saved.sheet_row) parts.push(`Sheets řádek #${saved.sheet_row}`);
+    sb.className = "status-banner status-ok";
+    sb.innerHTML = `✓ Uloženo! ${parts.join(" · ")}`;
+    if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
+  } catch (err) {
+    sb.className = "status-banner status-err";
+    sb.textContent = `Chyba odeslání: ${err.message} (lokální kopie zůstala zachována).`;
+  }
+}
+
+async function handleSyncAllUnsynced() {
+  const unsynced = Object.values(reviews).filter(r => !r.synced);
+  if (!unsynced.length) {
+    alert("Všechna lokální hodnocení jsou již synchronizovaná.");
+    return;
+  }
+  const url = (settings.webhookUrl || "").trim();
+  if (!url) {
+    openSettingsModal();
+    return;
+  }
+  const btn = document.getElementById("btnSyncAll");
+  btn.disabled = true;
+  try {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token: settings.token || "",
+        targets: {
+          slides: document.getElementById("tgtSlides").checked,
+          sheets: document.getElementById("tgtSheets").checked,
+        },
+        records: unsynced,
+      }),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "Chyba dávkové synchronizace");
+    for (const res of (data.results || [])) {
+      if (reviews[res.record_key]) {
+        reviews[res.record_key].synced = true;
+        if (res.slide_url) reviews[res.record_key].slide_url = res.slide_url;
+        if (res.sheet_row) reviews[res.record_key].sheet_row = res.sheet_row;
+      }
+    }
+    if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
+    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList();
+    if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
+    alert(`Úspěšně synchronizováno ${data.saved} záznamů do Google Slides & Sheets.`);
+  } catch (err) {
+    alert("Chyba dávkové synchronizace: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function handlePullFromSheets() {
+  const url = (settings.webhookUrl || "").trim();
+  if (!url) { openSettingsModal(); return; }
+  try {
+    const qs = new URLSearchParams({ action: "list", token: settings.token || "" });
+    const resp = await fetch(`${url}?${qs.toString()}`);
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "Chyba čtení z Sheets");
+    let count = 0;
+    for (const r of (data.records || [])) {
+      if (!r.record_key) continue;
+      reviews[r.record_key] = {
+        ...r,
+        flags: typeof r.flags === "string" ? r.flags.split(";").filter(Boolean) : (r.flags || []),
+        is_membrane: Boolean(Number(r.is_membrane)),
+        synced: true,
+      };
+      count++;
+    }
+    if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
+    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderLogDrawer();
+    alert(`Načteno ${count} záznamů z Google Sheets.`);
+  } catch (err) {
+    alert("Chyba načítání z Google Sheets: " + err.message);
+  }
+}
+
+// ============================================================================
+// Catalog Browser (All 85,344 ChannelsDB 2.0 Entries)
+// ============================================================================
+async function initCatalog() {
+  const data = await fetchJsonSafe(`${CDB_API}/content`);
+  if (!data) {
+    document.getElementById("catalogSub").textContent = "Katalog nedostupný — stále můžete zadat libovolné PDB / UniProt ID přímo.";
+    document.getElementById("entryList").innerHTML = `<div class="muted" style="padding:10px;">Nepodařilo se načíst /api/content.</div>`;
+    return;
+  }
+  catalog = data;
+  const nPdb = Object.keys(catalog.PDB || {}).length;
+  const nAf = Object.keys(catalog.AlphaFill || {}).length;
+  document.getElementById("catalogSub").textContent =
+    `Živý katalog ChannelsDB 2.0: ${(nPdb + nAf).toLocaleString("cs-CZ")} struktur (${nPdb.toLocaleString("cs-CZ")} PDB + ${nAf.toLocaleString("cs-CZ")} AlphaFill)`;
+  applyCatalogFilter();
+}
+
+function applyCatalogFilter() {
+  if (!catalog) return;
+  const cat = document.getElementById("catFilter").value;
+  const q = document.getElementById("catSearch").value.trim().toLowerCase();
+  const out = [];
+
+  if (cat === "alphafill") {
+    for (const [id, c] of Object.entries(catalog.AlphaFill || {})) {
+      if (q && !id.toLowerCase().includes(q)) continue;
+      if ((c[0] || 0) + (c[1] || 0) > 0) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
+    }
+  } else {
+    for (const [id, c] of Object.entries(catalog.PDB || {})) {
+      if (q && !id.toLowerCase().includes(q)) continue;
+      let keep = false;
+      if (cat === "all_pdb") keep = true;
+      else if (cat === "reviewed") keep = (c[2] + c[3]) > 0;
+      else if (cat === "tm_pores") keep = (c[6] + c[7]) > 0;
+      else if (cat === "csa") keep = (c[0] + c[1]) > 0;
+      else if (cat === "cofactor") keep = (c[4] + c[5]) > 0;
+      else if (cat === "procognate") keep = (c[8] + c[9]) > 0;
+      if (keep) out.push({ src: "pdb", id, counts: c });
+    }
+  }
+
+  filteredEntries = out;
+  catPage = 0;
+  document.getElementById("catBadge").textContent = out.length.toLocaleString("cs-CZ");
+  renderCatalogPage();
+}
+
+function renderCatalogPage() {
+  const listEl = document.getElementById("entryList");
+  const sourceList = randomQueue || filteredEntries;
+  const total = sourceList.length;
+  const pages = Math.max(1, Math.ceil(total / CAT_PAGE_SIZE));
+  if (catPage >= pages) catPage = pages - 1;
+  if (catPage < 0) catPage = 0;
+
+  const slice = sourceList.slice(catPage * CAT_PAGE_SIZE, (catPage + 1) * CAT_PAGE_SIZE);
+  document.getElementById("catPageInfo").textContent = `${catPage + 1} / ${pages} (${total.toLocaleString("cs-CZ")})`;
+
+  if (!slice.length) {
+    listEl.innerHTML = `<div class="muted" style="padding:12px;text-align:center;">Žádný odpovídající záznam.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = slice.map((item, localIdx) => {
+    const active = currentEntry && currentEntry.src === item.src && currentEntry.entryId.toLowerCase() === item.id.toLowerCase() ? "active" : "";
+    const badges = [];
+    if (item.src === "alphafill") {
+      if (item.counts[0]) badges.push(`<span class="tiny-badge" style="background:#ca8a04;">M:${item.counts[0]}</span>`);
+      if (item.counts[1]) badges.push(`<span class="tiny-badge" style="background:#a16207;">C:${item.counts[1]}</span>`);
+    } else {
+      const c = item.counts;
+      if (c[2] + c[3]) badges.push(`<span class="tiny-badge" style="background:#10b981;">REV:${c[2] + c[3]}</span>`);
+      if (c[6] + c[7]) badges.push(`<span class="tiny-badge" style="background:#f97316;">TM:${c[6] + c[7]}</span>`);
+      if (c[0] + c[1]) badges.push(`<span class="tiny-badge" style="background:#0ea5e9;">CSA:${c[0] + c[1]}</span>`);
+      if (c[4] + c[5]) badges.push(`<span class="tiny-badge" style="background:#a855f7;">COF:${c[4] + c[5]}</span>`);
+      if (c[8] + c[9] && badges.length < 3) badges.push(`<span class="tiny-badge" style="background:#ec4899;">PRO:${c[8] + c[9]}</span>`);
+    }
+    const gIdx = catPage * CAT_PAGE_SIZE + localIdx;
+    return `<button class="entry-item ${active}" data-src="${item.src}" data-id="${item.id}" data-gidx="${gIdx}">
+      <span class="entry-id">${escHtml(item.id.toUpperCase())}</span>
+      <span class="entry-badges">${badges.slice(0, 3).join("")}</span>
+    </button>`;
+  }).join("");
+
+  listEl.querySelectorAll(".entry-item").forEach(btn => btn.addEventListener("click", () => {
+    if (randomQueue) {
+      queueIdx = Number(btn.dataset.gidx);
+      updateQueueBar();
+    }
+    loadChannelsDBEntry(btn.dataset.src, btn.dataset.id);
+  }));
+}
+
+function highlightActiveCatalogRow() {
+  document.querySelectorAll("#entryList .entry-item").forEach(el => {
+    const match = currentEntry && el.dataset.src === currentEntry.src && el.dataset.id.toLowerCase() === currentEntry.entryId.toLowerCase();
+    el.classList.toggle("active", Boolean(match));
+  });
+}
+
+function startRandomQueue(n = 25) {
+  if (!filteredEntries.length) return;
+  const pool = filteredEntries.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  randomQueue = pool.slice(0, Math.min(n, pool.length));
+  queueIdx = 0;
+  catPage = 0;
+  updateQueueBar();
+  renderCatalogPage();
+  loadChannelsDBEntry(randomQueue[0].src, randomQueue[0].id);
+}
+
+function updateQueueBar() {
+  const bar = document.getElementById("queueBar");
+  if (!randomQueue) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  document.getElementById("qPos").textContent = `Fronta ${queueIdx + 1} / ${randomQueue.length}`;
+}
+
+// ============================================================================
+// Curation Log & Live ML Separability Drawer
+// ============================================================================
+function renderLogDrawer() {
+  const body = document.getElementById("logDrawerBody");
+  const list = Object.values(reviews).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+  if (!list.length) {
+    body.innerHTML = `<div class="muted" style="padding:12px;">Zatím nebyl vyhodnocen žádný tunel. Vyberte tunel, zadejte verdikt, popisek a příznaky.</div>`;
+    return;
+  }
+
+  // ML Cohen's d preview if >= 2 true and >= 2 artifact
+  const pos = list.filter(r => r.verdict === "true_tunnel");
+  const neg = list.filter(r => r.verdict === "artifact");
+  let mlHtml = "";
+  if (pos.length >= 2 && neg.length >= 2) {
+    const feats = ["length_A", "min_radius_A", "bottleneck_ratio", "straightness", "hydropathy", "polarity", "charge", "n_lining_residues", "n_lining_sses"];
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const sd = (a, m) => Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1));
+    const rows = feats.map(f => {
+      const pv = pos.map(r => Number(r[f])).filter(Number.isFinite);
+      const nv = neg.map(r => Number(r[f])).filter(Number.isFinite);
+      if (pv.length < 2 || nv.length < 2) return null;
+      const mp = mean(pv), mn = mean(nv);
+      const sp = Math.sqrt(0.5 * (sd(pv, mp) ** 2 + sd(nv, mn) ** 2)) || 1e-6;
+      return { f, mp, mn, d: (mp - mn) / sp };
+    }).filter(Boolean).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    mlHtml = `<div style="margin-bottom:12px;">
+      <div style="font-weight:700;margin-bottom:4px;">Průběžná separabilita ML rysů (✓ n=${pos.length} vs. ✕ n=${neg.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${rows.slice(0, 6).map(r => `<span class="pill mono" style="border-color:${r.d >= 0 ? "#10b981" : "#ef4444"};">${r.f}: d=${r.d >= 0 ? "+" : ""}${r.d.toFixed(2)} (${r.mp.toFixed(1)} vs ${r.mn.toFixed(1)})</span>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  const rowsHtml = list.map(r => {
+    const vCol = r.verdict === "true_tunnel" ? "#10b981" : r.verdict === "artifact" ? "#ef4444" : r.verdict === "uncertain" ? "#f59e0b" : "#64748b";
+    return `<tr>
+      <td class="mono"><a href="#" class="log-jump" data-src="${escHtml(r.source_db)}" data-id="${escHtml(r.entry_id)}" data-key="${escHtml(r.record_key)}">${escHtml(String(r.entry_id).toUpperCase())}</a></td>
+      <td class="mono">${escHtml(r.channel_group)} #${escHtml(r.channel_id)}</td>
+      <td><span class="tiny-badge" style="background:${vCol};">${escHtml(r.verdict || "pozn.")}</span></td>
+      <td><strong>${escHtml(r.tunnel_label || "—")}</strong><div class="muted" style="font-size:10.5px;">${escHtml((r.description || "").slice(0, 80))}</div></td>
+      <td class="mono" style="font-size:10.5px;">${escHtml((r.flags || []).join(", ") || "—")}</td>
+      <td class="mono">${r.length_A ?? ""}Å / ${r.min_radius_A ?? ""}Å</td>
+      <td>${r.synced ? (r.slide_url ? `<a href="${escHtml(r.slide_url)}" target="_blank" rel="noopener">Slide ↗</a>` : "☁ OK") : `<span class="muted">lokálně</span>`}</td>
+    </tr>`;
+  }).join("");
+
+  body.innerHTML = mlHtml + `<div style="max-height:240px;overflow:auto;">
+    <table class="tbl">
+      <thead><tr><th>Struktura</th><th>Kanál</th><th>Verdikt</th><th>Popisek &amp; komentář</th><th>Příznaky</th><th>L / minR</th><th>Google</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </div>`;
+
+  body.querySelectorAll(".log-jump").forEach(a => a.addEventListener("click", async ev => {
+    ev.preventDefault();
+    await loadChannelsDBEntry(a.dataset.src, a.dataset.id);
+    if (currentEntry) {
+      const idx = currentEntry.channels.findIndex(c => c.recordKey === a.dataset.key);
+      if (idx >= 0) {
+        currentGroupFilter = "all";
+        currentChanIdx = idx;
+        renderEntryUI();
+      }
+    }
+  }));
+}
+
+// ============================================================================
+// Export / Import Helpers (CSV, JSON, Clipboard)
+// ============================================================================
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportCSV() {
+  const list = Object.values(reviews);
+  if (!list.length) { alert("Zatím nejsou uložena žádná hodnocení."); return; }
+  const cols = [
+    "record_key", "updated_at", "curator", "source_db", "entry_id", "uniprot_id", "gene",
+    "protein_title", "channel_group", "channel_id", "channel_type", "existing_cdb_name",
+    "verdict", "tunnel_label", "description", "flags", "is_membrane", "z_half_A", "exit_class",
+    "length_A", "min_radius_A", "min_free_radius_A", "max_radius_A", "bottleneck_ratio",
+    "straightness", "hydropathy", "hydrophobicity", "polarity", "charge", "mutability",
+    "mean_lining_plddt", "n_lining_residues", "n_lining_sses", "n_lining_tm_sses",
+    "lining_sses", "phi_deg", "channelsdb_url", "slide_url"
+  ];
+  const esc = v => {
+    const s = Array.isArray(v) ? v.join(";") : String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = [cols.join(","), ...list.map(r => cols.map(c => esc(r[c])).join(","))].join("\n");
+  downloadBlob(csv, "channelsdb_curation_labels.csv", "text/csv;charset=utf-8");
+}
+
+function exportJSON() {
+  const list = Object.values(reviews);
+  if (!list.length) { alert("Zatím nejsou uložena žádná hodnocení."); return; }
+  const payload = {
+    schema: "channelsdb_2dprots_curator_v1",
+    exported_at: new Date().toISOString(),
+    slides_url: settings.slidesUrl || DEFAULT_SLIDES_URL,
+    count: list.length,
+    records: list,
+  };
+  downloadBlob(JSON.stringify(payload, null, 2), "channelsdb_curation_labels.json", "application/json;charset=utf-8");
+}
+
+// ============================================================================
+// Settings Modal & Theme
+// ============================================================================
+function openSettingsModal() {
+  document.getElementById("cfgWebhookUrl").value = settings.webhookUrl || "";
+  document.getElementById("cfgCurator").value = settings.curator || "";
+  document.getElementById("cfgToken").value = settings.token || "";
+  document.getElementById("slidesDeckLink").href = settings.slidesUrl || DEFAULT_SLIDES_URL;
+  document.getElementById("slidesDeckLink").textContent = (settings.slidesUrl || DEFAULT_SLIDES_URL) + " ↗";
+  if (settings.sheetsUrl) {
+    document.getElementById("sheetsLinkRow").innerHTML =
+      `<strong>Připojená Google Sheets tabulka:</strong> <a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">${escHtml(settings.sheetsUrl)} ↗</a>`;
+  }
+  document.getElementById("settingsTestOut").className = "status-banner hidden";
+  document.getElementById("settingsModal").classList.remove("hidden");
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = settings.theme || "dark";
+}
+
+// ============================================================================
+// Event Wiring
+// ============================================================================
+document.getElementById("jumpForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const raw = document.getElementById("jumpInput").value.trim();
+  if (!raw) return;
+  // Detect PDB (4 chars starting with digit) vs UniProt/AlphaFill
+  const isPdb = /^[0-9][a-zA-Z0-9]{3}$/.test(raw);
+  loadChannelsDBEntry(isPdb ? "pdb" : "alphafill", raw);
+});
+
+document.querySelectorAll(".preset-chip").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("jumpInput").value = b.dataset.id;
+  loadChannelsDBEntry(b.dataset.src, b.dataset.id);
+}));
+
+document.getElementById("catFilter").addEventListener("change", () => { randomQueue = null; updateQueueBar(); applyCatalogFilter(); });
+document.getElementById("catSearch").addEventListener("input", () => { randomQueue = null; updateQueueBar(); applyCatalogFilter(); });
+document.getElementById("catPrev").addEventListener("click", () => { catPage--; renderCatalogPage(); });
+document.getElementById("catNext").addEventListener("click", () => { catPage++; renderCatalogPage(); });
+document.getElementById("btnRandQueue").addEventListener("click", () => startRandomQueue(25));
+document.getElementById("qPrev").addEventListener("click", () => {
+  if (!randomQueue) return;
+  queueIdx = (queueIdx - 1 + randomQueue.length) % randomQueue.length;
+  updateQueueBar();
+  loadChannelsDBEntry(randomQueue[queueIdx].src, randomQueue[queueIdx].id);
+});
+document.getElementById("qNext").addEventListener("click", () => {
+  if (!randomQueue) return;
+  queueIdx = (queueIdx + 1) % randomQueue.length;
+  updateQueueBar();
+  loadChannelsDBEntry(randomQueue[queueIdx].src, randomQueue[queueIdx].id);
+});
+document.getElementById("qExit").addEventListener("click", () => { randomQueue = null; updateQueueBar(); renderCatalogPage(); });
+
+document.getElementById("groupFilter").addEventListener("change", e => {
+  currentGroupFilter = e.target.value;
+  currentChanIdx = 0;
+  const ch = getSelectedChannel();
+  if (ch) currentPhi = getReview(ch.recordKey)?.phi_deg ?? ch.bestPhi;
+  renderChannelList();
+  renderSelectedChannel();
+});
+document.getElementById("btnPrevChan").addEventListener("click", () => {
+  const list = getVisibleChannels();
+  if (!list.length) return;
+  currentChanIdx = (currentChanIdx - 1 + list.length) % list.length;
+  currentPhi = getReview(list[currentChanIdx].recordKey)?.phi_deg ?? list[currentChanIdx].bestPhi;
+  renderChannelList(); renderSelectedChannel();
+});
+document.getElementById("btnNextChan").addEventListener("click", () => {
+  const list = getVisibleChannels();
+  if (!list.length) return;
+  currentChanIdx = (currentChanIdx + 1) % list.length;
+  currentPhi = getReview(list[currentChanIdx].recordKey)?.phi_deg ?? list[currentChanIdx].bestPhi;
+  renderChannelList(); renderSelectedChannel();
+});
+
+document.getElementById("phiSlider").addEventListener("input", e => {
+  currentPhi = Number(e.target.value);
+  document.getElementById("phiVal").textContent = `${currentPhi}°`;
+  const ch = getSelectedChannel();
+  if (ch) document.getElementById("svgStage").innerHTML = render2DProtsSVG(currentEntry, ch, currentPhi, 740, 420, false);
+});
+document.getElementById("btnResetPhi").addEventListener("click", () => {
+  const ch = getSelectedChannel();
+  if (!ch) return;
+  currentPhi = ch.bestPhi;
+  document.getElementById("phiSlider").value = currentPhi;
+  document.getElementById("phiVal").textContent = `${currentPhi}°`;
+  document.getElementById("svgStage").innerHTML = render2DProtsSVG(currentEntry, ch, currentPhi, 740, 420, false);
+});
+document.getElementById("chkFocus").addEventListener("change", e => { focusMode = e.target.checked; renderSelectedChannel(); });
+document.getElementById("chkOthers").addEventListener("change", e => { showOthers = e.target.checked; renderSelectedChannel(); });
+document.getElementById("chkMolLining").addEventListener("change", e => { showMolLining = e.target.checked; updateMolstar3D(false); });
+document.getElementById("chkMolMembrane").addEventListener("change", e => { showMolMembrane = e.target.checked; updateMolstar3D(false); });
+document.getElementById("btnFocus3d").addEventListener("click", () => updateMolstar3D(true));
+["vizBoth", "viz2d", "viz3d"].forEach(id => {
+  document.getElementById(id).addEventListener("click", e => setVizMode(e.currentTarget.dataset.viz));
+});
+
+document.getElementById("btnDlSvg").addEventListener("click", () => {
+  const ch = getSelectedChannel();
+  if (!currentEntry || !ch) return;
+  const svg = render2DProtsSVG(currentEntry, ch, currentPhi, 820, 550, true);
+  downloadBlob('<?xml version="1.0" encoding="UTF-8"?>\n' + svg, `${currentEntry.entryId}_${ch.groupTag}_${ch.id}_phi${currentPhi}.svg`, "image/svg+xml");
+});
+document.getElementById("btnDlPng").addEventListener("click", async () => {
+  const ch = getSelectedChannel();
+  if (!currentEntry || !ch) return;
+  const dataUrl = await svgToPngBase64(currentEntry, ch, currentPhi);
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = `${currentEntry.entryId}_${ch.groupTag}_${ch.id}_phi${currentPhi}.png`;
+  a.click();
+});
+document.getElementById("btnDl3dPng").addEventListener("click", async () => {
+  const ch = getSelectedChannel();
+  if (!currentEntry || !ch) return;
+  const dataUrl = await captureMolstarPngDataUri();
+  if (!dataUrl) { alert("3D Mol* snímek není k dispozici (přepněte na 2D + 3D nebo 3D Mol*)."); return; }
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = `${currentEntry.entryId}_${ch.groupTag}_${ch.id}_molstar3d.png`;
+  a.click();
+});
+
+// Verdict & text inputs
+["vTrue", "vUnc", "vArt"].forEach(id => {
+  document.getElementById(id).addEventListener("click", async e => {
+    const v = e.currentTarget.dataset.verdict;
+    const ch = getSelectedChannel();
+    if (!ch) return;
+    const curV = getReview(ch.recordKey)?.verdict;
+    upsertLocalReview({ verdict: curV === v ? "" : v });
+    if (settings.autoSync && settings.webhookUrl && curV !== v) {
+      await handleSaveCurrentToGoogle();
+    }
+  });
+});
+document.getElementById("tunnelLabelInp").addEventListener("input", () => upsertLocalReview({}));
+document.getElementById("tunnelDescInp").addEventListener("input", () => upsertLocalReview({}));
+document.getElementById("chkAutoSync").addEventListener("change", e => { settings.autoSync = e.target.checked; saveSettings(); });
+document.getElementById("btnSaveGoogle").addEventListener("click", handleSaveCurrentToGoogle);
+document.getElementById("btnSyncAll").addEventListener("click", handleSyncAllUnsynced);
+
+// Drawer, Export, Import, Settings
+document.getElementById("btnLogToggle").addEventListener("click", () => {
+  const d = document.getElementById("logDrawer");
+  d.classList.toggle("hidden");
+  if (!d.classList.contains("hidden")) renderLogDrawer();
+});
+document.getElementById("btnCloseLog").addEventListener("click", () => document.getElementById("logDrawer").classList.add("hidden"));
+document.getElementById("btnPullSheets").addEventListener("click", handlePullFromSheets);
+document.getElementById("btnCopyJson").addEventListener("click", async () => {
+  const payload = JSON.stringify({ schema: "channelsdb_2dprots_curator_v1", records: Object.values(reviews) }, null, 2);
+  try { await navigator.clipboard.writeText(payload); alert(`Zkopírováno ${Object.keys(reviews).length} záznamů do schránky.`); }
+  catch (_) { prompt("Zkopírujte JSON:", payload); }
+});
+document.getElementById("btnClearLog").addEventListener("click", () => {
+  if (confirm("Vymazat všechna lokálně uložená hodnocení v prohlížeči?")) {
+    reviews = {}; saveReviews(); updateGlobalCounters(); renderChannelList(); renderSelectedChannel(); renderLogDrawer();
+  }
+});
+document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+document.getElementById("btnExportJson").addEventListener("click", exportJSON);
+document.getElementById("importFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const txt = await file.text();
+    const recs = txt.trim().startsWith("{")
+      ? (JSON.parse(txt).records || [])
+      : txt.trim().split("\n").filter(Boolean).map(l => JSON.parse(l));
+    let n = 0;
+    for (const r of recs) {
+      if (r.record_key) { reviews[r.record_key] = r; n++; }
+    }
+    saveReviews(); updateGlobalCounters(); renderChannelList(); renderSelectedChannel();
+    if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
+    alert(`Importováno ${n} záznamů.`);
+  } catch (err) {
+    alert("Chyba importu: " + err.message);
+  }
+  e.target.value = "";
+});
+
+document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
+document.getElementById("btnCloseSettings").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  settings.webhookUrl = document.getElementById("cfgWebhookUrl").value.trim();
+  settings.curator = document.getElementById("cfgCurator").value.trim();
+  settings.token = document.getElementById("cfgToken").value.trim();
+  saveSettings();
+  const out = document.getElementById("settingsTestOut");
+  out.className = "status-banner status-ok";
+  out.textContent = "Nastavení uloženo v prohlížeči.";
+});
+document.getElementById("btnTestWebhook").addEventListener("click", async () => {
+  const url = document.getElementById("cfgWebhookUrl").value.trim();
+  const token = document.getElementById("cfgToken").value.trim();
+  const out = document.getElementById("settingsTestOut");
+  if (!url) {
+    out.className = "status-banner status-err";
+    out.textContent = "Nejprve vložte URL nasazeného Google Apps Scriptu (končící na /exec).";
+    return;
+  }
+  out.className = "status-banner status-info";
+  out.innerHTML = `<span class="spinner"></span> Testuji připojení k Google Apps Scriptu...`;
+  try {
+    const qs = new URLSearchParams({ action: "status", token });
+    const resp = await fetch(`${url}?${qs.toString()}`);
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "Neplatná odpověď");
+    settings.webhookUrl = url;
+    settings.token = token;
+    settings.curator = document.getElementById("cfgCurator").value.trim();
+    if (data.slides_url) settings.slidesUrl = data.slides_url;
+    if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
+    saveSettings();
+    out.className = "status-banner status-ok";
+    out.innerHTML = `✓ Připojeno! <a href="${escHtml(data.slides_url)}" target="_blank" rel="noopener">Slides ↗</a> · <a href="${escHtml(data.spreadsheet_url)}" target="_blank" rel="noopener">Sheets (${data.rows} řádků) ↗</a>`;
+  } catch (err) {
+    out.className = "status-banner status-err";
+    out.textContent = "Chyba připojení: " + err.message;
+  }
+});
+
+document.getElementById("btnTheme").addEventListener("click", () => {
+  settings.theme = settings.theme === "light" ? "dark" : "light";
+  saveSettings();
+  applyTheme();
+  if (vizMode !== "2d" && currentEntry) updateMolstar3D(false);
+});
+
+// Keyboard shortcuts
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    handleSaveCurrentToGoogle();
+    return;
+  }
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  if (e.key === "1") { e.preventDefault(); document.getElementById("vTrue").click(); }
+  else if (e.key === "2") { e.preventDefault(); document.getElementById("vUnc").click(); }
+  else if (e.key === "3") { e.preventDefault(); document.getElementById("vArt").click(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); document.getElementById("btnNextChan").click(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); document.getElementById("btnPrevChan").click(); }
+  else if (e.key.toLowerCase() === "r") { e.preventDefault(); document.getElementById("btnResetPhi").click(); }
+  else if (e.key.toLowerCase() === "f") {
+    e.preventDefault();
+    focusMode = !focusMode;
+    document.getElementById("chkFocus").checked = focusMode;
+    renderSelectedChannel();
+  }
+});
+
+// Startup
+applyTheme();
+document.getElementById("chkAutoSync").checked = Boolean(settings.autoSync);
+updateGlobalCounters();
+initCatalog();
+loadChannelsDBEntry("pdb", "1j4n");
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+channelsdb_curation_labels*.json
+channelsdb_curation_labels*.jsonl
