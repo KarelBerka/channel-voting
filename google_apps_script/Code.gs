@@ -7,7 +7,7 @@
  *   1) "Votes_Summary" sheet (1 row = 1 unique tunnel):
  *      source, protein_id, channel_group, channel_id, tunnel_name,
  *      votes_for, votes_uncertain, votes_against, total_votes, consensus, pct_for, ...
- *      Uses live COUNTIFS formulas backed by "Raw_Votes".
+ *      Writes direct locale-independent vote counts recomputed from "Raw_Votes".
  *   2) "Raw_Votes" sheet (1 row = 1 vote per voter_id + tunnel):
  *      Changing a vote by the same user updates their existing row in place;
  *      votes from different users accumulate cleanly.
@@ -107,17 +107,6 @@ function jsonOut_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
-}
-
-function colLetter_(colIndex1Based) {
-  let n = colIndex1Based;
-  let out = "";
-  while (n > 0) {
-    const rem = (n - 1) % 26;
-    out = String.fromCharCode(65 + rem) + out;
-    n = Math.floor((n - 1) / 26);
-  }
-  return out;
 }
 
 function styleHeaderRow_(sheet, headers, freezeCols) {
@@ -537,47 +526,18 @@ function recomputeAndUpsertSummary_(summarySheet, rawSheet, payload) {
     targetRow = sumLastRow + 1;
   }
 
-  const rawSheetEsc = "'" + CONFIG.RAW_SHEET_NAME.replace(/'/g, "''") + "'";
-  const rawKeyColLtr = colLetter_(RAW_VOTE_HEADERS.indexOf("record_key") + 1);
-  const rawVerdictColLtr = colLetter_(RAW_VOTE_HEADERS.indexOf("verdict") + 1);
-  const sumKeyColLtr = colLetter_(summaryKeyColIdx);
-  const forColLtr = colLetter_(SUMMARY_HEADERS.indexOf("votes_for") + 1);
-  const uncColLtr = colLetter_(SUMMARY_HEADERS.indexOf("votes_uncertain") + 1);
-  const agColLtr = colLetter_(SUMMARY_HEADERS.indexOf("votes_against") + 1);
-  const totColLtr = colLetter_(SUMMARY_HEADERS.indexOf("total_votes") + 1);
-
-  const rNum = targetRow;
-  const keyRef = "$" + sumKeyColLtr + rNum;
-  const rawKeyRange = rawSheetEsc + "!$" + rawKeyColLtr + "$2:$" + rawKeyColLtr;
-  const rawVerdictRange = rawSheetEsc + "!$" + rawVerdictColLtr + "$2:$" + rawVerdictColLtr;
-
-  const forRef = forColLtr + rNum;
-  const uncRef = uncColLtr + rNum;
-  const agRef = agColLtr + rNum;
-  const totRef = totColLtr + rNum;
-
-  const fFor = "=COUNTIFS(" + rawKeyRange + "," + keyRef + "," + rawVerdictRange + ",\"true_tunnel\")";
-  const fUnc = "=COUNTIFS(" + rawKeyRange + "," + keyRef + "," + rawVerdictRange + ",\"uncertain\")";
-  const fAg = "=COUNTIFS(" + rawKeyRange + "," + keyRef + "," + rawVerdictRange + ",\"artifact\")";
-  const fTot = "=SUM(" + forRef + ":" + agRef + ")";
-  const fCons =
-    "=IF(" + totRef + "=0,\"\",IF(AND(" + forRef + ">" + uncRef + "," + forRef + ">" + agRef + "),\"for\"," +
-    "IF(AND(" + agRef + ">" + forRef + "," + agRef + ">" + uncRef + "),\"against\"," +
-    "IF(AND(" + uncRef + ">" + forRef + "," + uncRef + ">" + agRef + "),\"uncertain\",\"tie\"))))";
-  const fPct = "=IF(" + totRef + ">0," + forRef + "/" + totRef + ",0)";
-
   const rowObj = {
     source: payload.source_db || "",
     protein_id: String(payload.entry_id || "").toUpperCase(),
     channel_group: payload.channel_group || "",
     channel_id: payload.channel_id || "",
     tunnel_name: tunnelName,
-    votes_for: fFor,
-    votes_uncertain: fUnc,
-    votes_against: fAg,
-    total_votes: fTot,
-    consensus: fCons,
-    pct_for: fPct,
+    votes_for: votesFor,
+    votes_uncertain: votesUncertain,
+    votes_against: votesAgainst,
+    total_votes: totalVotes,
+    consensus: consensus,
+    pct_for: totalVotes > 0 ? votesFor / totalVotes : 0,
     flags_summary: flagsSummary,
     latest_comment: latestComment,
     length_A: payload.length_A ?? "",
@@ -608,6 +568,79 @@ function recomputeAndUpsertSummary_(summarySheet, rawSheet, payload) {
     consensus: consensus,
     tunnel_name: tunnelName,
   };
+}
+
+function rebuildAllSummaries_(summarySheet, rawSheet) {
+  const sumLastRow = summarySheet.getLastRow();
+  if (sumLastRow >= 2) {
+    summarySheet.getRange(2, 1, sumLastRow - 1, SUMMARY_HEADERS.length).clearContent().clearFormat();
+  }
+  const rawLastRow = rawSheet.getLastRow();
+  if (rawLastRow < 2) return 0;
+
+  const idxKey = RAW_VOTE_HEADERS.indexOf("record_key");
+  const idxUpdated = RAW_VOTE_HEADERS.indexOf("updated_at");
+  const idxSrc = RAW_VOTE_HEADERS.indexOf("source_db");
+  const idxEntry = RAW_VOTE_HEADERS.indexOf("entry_id");
+  const idxGrp = RAW_VOTE_HEADERS.indexOf("channel_group");
+  const idxChId = RAW_VOTE_HEADERS.indexOf("channel_id");
+  const idxExName = RAW_VOTE_HEADERS.indexOf("existing_cdb_name");
+  const idxLen = RAW_VOTE_HEADERS.indexOf("length_A");
+  const idxMinR = RAW_VOTE_HEADERS.indexOf("min_radius_A");
+  const idxUrl = RAW_VOTE_HEADERS.indexOf("channelsdb_url");
+
+  const metaByKey = {};
+  const orderedKeys = [];
+  const rawVals = rawSheet.getRange(2, 1, rawLastRow - 1, RAW_VOTE_HEADERS.length).getValues();
+  for (let i = 0; i < rawVals.length; i++) {
+    const r = rawVals[i];
+    const k = String(r[idxKey] || "").trim();
+    if (!k) continue;
+    const ts = String(r[idxUpdated] || "");
+    if (!metaByKey[k]) {
+      orderedKeys.push(k);
+      metaByKey[k] = {
+        record_key: k,
+        source_db: r[idxSrc] || "",
+        entry_id: r[idxEntry] || "",
+        channel_group: r[idxGrp] || "",
+        channel_id: r[idxChId] || "",
+        existing_cdb_name: r[idxExName] || "",
+        length_A: r[idxLen] ?? "",
+        min_radius_A: r[idxMinR] ?? "",
+        channelsdb_url: r[idxUrl] || "",
+        updated_at: ts,
+      };
+    } else if (ts >= metaByKey[k].updated_at) {
+      metaByKey[k].updated_at = ts;
+      if (r[idxLen] !== "" && r[idxLen] !== null) metaByKey[k].length_A = r[idxLen];
+      if (r[idxMinR] !== "" && r[idxMinR] !== null) metaByKey[k].min_radius_A = r[idxMinR];
+      if (r[idxExName]) metaByKey[k].existing_cdb_name = r[idxExName];
+      if (r[idxUrl]) metaByKey[k].channelsdb_url = r[idxUrl];
+    }
+  }
+
+  for (let i = 0; i < orderedKeys.length; i++) {
+    recomputeAndUpsertSummary_(summarySheet, rawSheet, metaByKey[orderedKeys[i]]);
+  }
+  return orderedKeys.length;
+}
+
+/**
+ * Rebuilds all rows in Votes_Summary directly from Raw_Votes.
+ * Safe to run manually from the Apps Script editor to refresh or repair summaries.
+ */
+function rebuildSummary() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const ssInfo = getOrCreateSpreadsheet_();
+    const count = rebuildAllSummaries_(ssInfo.summarySheet, ssInfo.rawSheet);
+    Logger.log("Rebuilt " + count + " tunnel summary rows in " + ssInfo.url);
+    return count;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function getAllTallies_(rawSheet) {
@@ -676,6 +709,21 @@ function doGet(e) {
         spreadsheet_url: ssInfo.url,
         tallies: tallies,
       });
+    }
+
+    if (action === "rebuild") {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(25000);
+      try {
+        const count = rebuildAllSummaries_(ssInfo.summarySheet, ssInfo.rawSheet);
+        return jsonOut_({
+          ok: true,
+          rebuilt: count,
+          spreadsheet_url: ssInfo.url,
+        });
+      } finally {
+        lock.releaseLock();
+      }
     }
 
     let presInfo = null;

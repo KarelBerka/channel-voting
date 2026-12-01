@@ -13,7 +13,7 @@ A purely static web application (no Python server, no build step) for multi-user
 ## Google Sheets Structure (`Channels Voting`)
 1. **`Votes_Summary`** (1 row = 1 unique tunnel `record_key`):
    - `source` (`pdb` / `alphafill`), `protein_id`, `channel_group`, `channel_id`, `tunnel_name`
-   - `votes_for`, `votes_uncertain`, `votes_against`, `total_votes`, `consensus`, `pct_for` — computed with live `COUNTIFS` / `SUM` formulas backed by `Raw_Votes`
+   - `votes_for`, `votes_uncertain`, `votes_against`, `total_votes`, `consensus`, `pct_for` — recomputed directly from `Raw_Votes` as locale-independent values (works across all Google Sheets locales)
    - `flags_summary`, `latest_comment`, `length_A`, `min_radius_A`, `channelsdb_url`, `last_updated`, `record_key`
 2. **`Raw_Votes`** (1 row = 1 vote per `voter_id` and tunnel `vote_key`):
    - Each voter has a persistent anonymous browser ID (or their curator name if provided). Changing a vote updates that voter's existing row in place rather than double-counting, while votes from different users accumulate in `Votes_Summary`.
