@@ -762,6 +762,7 @@ function doGet(e) {
     const rawVoteRows = Math.max(0, ssInfo.rawSheet.getLastRow() - 1);
     return jsonOut_({
       ok: true,
+      version: "2.0-numeric",
       service: "ChannelsDB 2DProts Voting Webhook",
       slides_id: presInfo ? presInfo.id : "",
       slides_url: presInfo ? presInfo.url : "",

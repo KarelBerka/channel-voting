@@ -443,7 +443,7 @@
           <span class="viz-pane-label">2DProts</span>
           <div id="svgStage" class="svg-stage">
             <div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:24px;text-align:center;">
-              Ready for all of ChannelsDB 2.0 (55,243 PDB + 30,101 AlphaFill). Loading default example...
+              Ready for all of ChannelsDB 2.0 (55,243 PDB + 30,101 AlphaFill). Loading a random protein from ChannelsDB 2.0...
             </div>
           </div>
         </div>
@@ -759,6 +759,7 @@ let molViewer = null;
 let molInitPromise = null;
 let molLastEntryId = "";
 let molRenderSeq = 0;
+let hasRequestedEntry = false;
 
 let reviews = {};
 let communityTallies = {}; // record_key -> { votes_for, votes_uncertain, votes_against, total_votes, consensus, tunnel_name }
@@ -1417,6 +1418,7 @@ function buildSseSegmentsFromAtoms(rawSegs, ca, transformFn, isMembrane, zHalf, 
 }
 
 async function loadChannelsDBEntry(src, rawId) {
+  hasRequestedEntry = true;
   const isAf = src === "alphafill";
   const entryId = isAf ? rawId.trim().toUpperCase() : rawId.trim().toLowerCase();
   if (!entryId) return;
@@ -2919,6 +2921,7 @@ async function initCatalog() {
   if (!data) {
     document.getElementById("catalogSub").textContent = "Catalog unavailable — you can still enter any PDB / UniProt ID directly.";
     document.getElementById("entryList").innerHTML = `<div class="muted" style="padding:10px;">Failed to load /api/content.</div>`;
+    if (!hasRequestedEntry) loadRandomProtein();
     return;
   }
   catalog = data;
@@ -2927,6 +2930,7 @@ async function initCatalog() {
   document.getElementById("catalogSub").textContent =
     `Live ChannelsDB 2.0 catalog: ${(nPdb + nAf).toLocaleString("en-US")} structures (${nPdb.toLocaleString("en-US")} PDB + ${nAf.toLocaleString("en-US")} AlphaFill)`;
   applyCatalogFilter();
+  if (!hasRequestedEntry) loadRandomProtein();
 }
 
 function applyCatalogFilter() {
@@ -3506,9 +3510,23 @@ applyTheme();
 updateAnnotatorUI();
 document.getElementById("chkAutoSync").checked = Boolean(settings.autoSync);
 updateGlobalCounters();
-initCatalog();
 fetchCommunityTallies();
-loadChannelsDBEntry("pdb", "1j4n");
+(() => {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const p = sp.get("pdb");
+    const af = sp.get("alphafill");
+    const anyId = sp.get("id");
+    if (p) { loadChannelsDBEntry("pdb", p); return; }
+    if (af) { loadChannelsDBEntry("alphafill", af); return; }
+    if (anyId) {
+      const isPdb = /^[0-9][a-zA-Z0-9]{3}$/.test(anyId.trim());
+      loadChannelsDBEntry(isPdb ? "pdb" : "alphafill", anyId);
+      return;
+    }
+  } catch (_) {}
+})();
+initCatalog();
 </script>
 </body>
 </html>
