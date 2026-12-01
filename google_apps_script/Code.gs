@@ -368,7 +368,7 @@ function upsertSlide_(pres, payload) {
 }
 
 function upsertRawVote_(rawSheet, payload, slideUrl) {
-  const voterId = String(payload.voter_id || payload.curator || "anonymous").trim() || "anonymous";
+  const voterId = String(payload.voter_id || payload.curator_email || payload.curator || "anonymous").trim() || "anonymous";
   const recordKey = String(payload.record_key || "").trim();
   const voteKey = recordKey + "|" + voterId;
   const flagsStr = Array.isArray(payload.flags) ? payload.flags.join(";") : String(payload.flags || "");

@@ -206,6 +206,12 @@
     .legend-item { display: inline-flex; align-items: center; gap: 4px; }
 
     /* Curation panel */
+    .annotator-bar {
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--bdr); background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .annotator-row { display: flex; gap: 6px; align-items: center; margin-top: 5px; }
     .vote-card {
       padding: 10px; border-radius: 10px;
       border: 1px solid rgba(14, 165, 233, 0.45);
@@ -506,6 +512,19 @@
       <div class="card-bd">
         <div id="existingCdbBox" class="hidden" style="padding:6px 8px;border-radius:7px;border:1px solid var(--bdr);background:var(--surface-2);margin-bottom:8px;font-size:11.5px;"></div>
 
+        <div class="annotator-bar">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11px;font-weight:600;color:var(--muted);">✉ Sign annotations with email (optional)</span>
+            <span id="annotatorBadge" class="pill mono" style="font-size:10px;">Anonymous</span>
+          </div>
+          <div class="annotator-row">
+            <input id="quickEmailInp" type="email" class="inp" style="flex:1;min-width:0;" placeholder="your.name@institution.org" autocomplete="email" />
+            <button id="btnSignEmail" class="btn btn-sm btn-primary" title="Save email to sign your annotations and restore your previous votes">Sign in</button>
+            <button id="btnClearEmail" class="btn btn-sm hidden" title="Switch back to anonymous voting">✕</button>
+          </div>
+          <div id="annotatorStatus" class="muted hidden" style="font-size:10.5px;margin-top:5px;"></div>
+        </div>
+
         <div class="vote-card">
           <label class="field-lbl" style="margin-top:0;margin-bottom:6px;color:var(--fg);">Vote / Verdict (keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</label>
           <div class="verdict-row">
@@ -609,6 +628,11 @@
         <div>
           <label class="field-lbl" for="cfgWebhookUrl" style="margin-top:0;">Google Apps Script Web App URL (ends with <code>/exec</code>)</label>
           <input id="cfgWebhookUrl" class="inp mono" style="width:100%;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+
+        <div>
+          <label class="field-lbl" for="cfgEmail" style="margin-top:0;">Annotator email (optional — signs &amp; links your votes)</label>
+          <input id="cfgEmail" type="email" class="inp" style="width:100%;" placeholder="your.name@institution.org" autocomplete="email" />
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -738,6 +762,7 @@ let communityTallies = {}; // record_key -> { votes_for, votes_uncertain, votes_
 let voterId = "";
 let settings = {
   webhookUrl: DEFAULT_WEBHOOK_URL,
+  email: "",
   curator: "",
   token: "",
   slidesUrl: DEFAULT_SLIDES_URL,
@@ -745,6 +770,10 @@ let settings = {
   autoSync: true,
   theme: "dark",
 };
+
+function isValidEmail(s) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || "").trim());
+}
 
 try { reviews = JSON.parse(localStorage.getItem(STORE_REVIEWS) || "{}"); } catch (_) { reviews = {}; }
 try {
@@ -754,11 +783,17 @@ try {
 if (!settings.sheetsUrl) settings.sheetsUrl = DEFAULT_SHEETS_URL;
 if (!settings.webhookUrl && DEFAULT_WEBHOOK_URL) settings.webhookUrl = DEFAULT_WEBHOOK_URL;
 
-// Allow sharing pre-connected voting links via ?webhook=https://script.google.com/macros/s/.../exec
+// Allow sharing pre-connected voting links via ?webhook=... and optional ?email=...
 try {
-  const urlParamWh = new URLSearchParams(window.location.search).get("webhook");
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlParamWh = urlParams.get("webhook");
   if (urlParamWh && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(urlParamWh.trim())) {
     settings.webhookUrl = urlParamWh.trim();
+    localStorage.setItem(STORE_SETTINGS, JSON.stringify(settings));
+  }
+  const urlParamEm = urlParams.get("email");
+  if (urlParamEm && isValidEmail(urlParamEm)) {
+    settings.email = urlParamEm.trim().toLowerCase();
     localStorage.setItem(STORE_SETTINGS, JSON.stringify(settings));
   }
 } catch (_) {}
@@ -774,7 +809,43 @@ try {
 }
 
 function getEffectiveVoterId() {
+  const em = (settings.email || "").trim().toLowerCase();
+  if (em) return em;
   return (settings.curator || "").trim() || voterId;
+}
+
+function getCuratorDisplay() {
+  const em = (settings.email || "").trim().toLowerCase();
+  const name = (settings.curator || "").trim();
+  if (name && em) return `${name} <${em}>`;
+  if (em) return em;
+  return name || voterId;
+}
+
+function updateAnnotatorUI() {
+  const em = (settings.email || "").trim().toLowerCase();
+  const inp = document.getElementById("quickEmailInp");
+  const badge = document.getElementById("annotatorBadge");
+  const btnSign = document.getElementById("btnSignEmail");
+  const btnClr = document.getElementById("btnClearEmail");
+  if (inp) inp.value = em;
+  if (em) {
+    if (badge) {
+      badge.textContent = `✓ ${em}`;
+      badge.style.borderColor = "#10b981";
+      badge.style.color = "#10b981";
+    }
+    if (btnSign) btnSign.textContent = "Update";
+    if (btnClr) btnClr.classList.remove("hidden");
+  } else {
+    if (badge) {
+      badge.textContent = (settings.curator || "").trim() || "Anonymous";
+      badge.style.borderColor = "var(--bdr)";
+      badge.style.color = "var(--muted)";
+    }
+    if (btnSign) btnSign.textContent = "Sign in";
+    if (btnClr) btnClr.classList.add("hidden");
+  }
 }
 
 function saveReviews() {
@@ -2577,7 +2648,8 @@ function buildRecordFromCurrent(overrides = {}) {
     record_key: ch.recordKey,
     voter_id: getEffectiveVoterId(),
     updated_at: new Date().toISOString(),
-    curator: settings.curator || getEffectiveVoterId(),
+    curator: getCuratorDisplay(),
+    curator_email: (settings.email || "").trim().toLowerCase(),
     source_db: currentEntry.src,
     entry_id: currentEntry.entryId,
     uniprot_id: currentEntry.uniprotId || "",
@@ -2748,7 +2820,16 @@ async function handleSyncAllUnsynced() {
           slides: document.getElementById("tgtSlides").checked,
           sheets: document.getElementById("tgtSheets").checked,
         },
-        records: unsynced.map(r => ({ ...r, voter_id: r.voter_id || getEffectiveVoterId() })),
+        records: unsynced.map(r => {
+          const em = (settings.email || "").trim().toLowerCase();
+          const useCurrentId = em || !r.voter_id || String(r.voter_id).startsWith("v_");
+          return {
+            ...r,
+            voter_id: useCurrentId ? getEffectiveVoterId() : r.voter_id,
+            curator: useCurrentId ? getCuratorDisplay() : (r.curator || getCuratorDisplay()),
+            curator_email: em || r.curator_email || "",
+          };
+        }),
       }),
     });
     const data = await resp.json();
@@ -2772,20 +2853,26 @@ async function handleSyncAllUnsynced() {
   }
 }
 
-async function handlePullFromSheets() {
+async function handlePullFromSheets(silent = false) {
   const url = (settings.webhookUrl || "").trim();
-  if (!url) { openSettingsModal(); return; }
+  if (!url) { if (!silent) openSettingsModal(); return; }
+  const stEl = document.getElementById("annotatorStatus");
   try {
     const qs = new URLSearchParams({ action: "list", token: settings.token || "" });
     const resp = await fetch(`${url}?${qs.toString()}`);
     const data = await resp.json();
     if (!data.ok) throw new Error(data.error || "Error reading from Sheets");
     if (data.tallies) communityTallies = data.tallies;
-    const myVoter = getEffectiveVoterId();
+    const myVoter = getEffectiveVoterId().toLowerCase();
+    const myEmail = (settings.email || "").trim().toLowerCase();
     let count = 0;
     for (const r of (data.records || [])) {
       if (!r.record_key) continue;
-      if (r.voter_id && r.voter_id !== myVoter) continue;
+      const rVoter = String(r.voter_id || "").trim().toLowerCase();
+      const rCurator = String(r.curator || "").trim().toLowerCase();
+      const matchesEmail = myEmail && (rVoter === myEmail || rCurator.includes(myEmail));
+      const matchesVoter = rVoter && rVoter === myVoter;
+      if (!matchesEmail && !matchesVoter) continue;
       reviews[r.record_key] = {
         ...r,
         flags: typeof r.flags === "string" ? r.flags.split(";").filter(Boolean) : (r.flags || []),
@@ -2795,10 +2882,29 @@ async function handlePullFromSheets() {
       count++;
     }
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
-    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderCommunityVotesBox(getSelectedChannel()); renderLogDrawer();
-    alert(`Loaded ${count} of your votes and ${Object.keys(communityTallies).length} tunnel tallies from Google Sheets.`);
+    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderSelectedChannel();
+    if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
+    if (silent) {
+      if (stEl) {
+        stEl.className = "muted";
+        stEl.style.color = "#10b981";
+        stEl.textContent = `✓ Signed in as ${myEmail || myVoter} · restored ${count} previous votes.`;
+        stEl.classList.remove("hidden");
+      }
+    } else {
+      alert(`Loaded ${count} of your votes and ${Object.keys(communityTallies).length} tunnel tallies from Google Sheets.`);
+    }
   } catch (err) {
-    alert("Error loading from Google Sheets: " + err.message);
+    if (silent) {
+      if (stEl) {
+        stEl.className = "muted";
+        stEl.style.color = "#ef4444";
+        stEl.textContent = `Email saved, but failed to load previous votes: ${err.message}`;
+        stEl.classList.remove("hidden");
+      }
+    } else {
+      alert("Error loading from Google Sheets: " + err.message);
+    }
   }
 }
 
@@ -3011,7 +3117,7 @@ function exportCSV() {
   const list = Object.values(reviews);
   if (!list.length) { alert("No reviews saved yet."); return; }
   const cols = [
-    "record_key", "updated_at", "curator", "source_db", "entry_id", "uniprot_id", "gene",
+    "record_key", "updated_at", "curator", "curator_email", "source_db", "entry_id", "uniprot_id", "gene",
     "protein_title", "channel_group", "channel_id", "channel_type", "existing_cdb_name",
     "verdict", "tunnel_label", "description", "flags", "is_membrane", "z_half_A", "exit_class",
     "length_A", "min_radius_A", "min_free_radius_A", "max_radius_A", "bottleneck_ratio",
@@ -3045,6 +3151,7 @@ function exportJSON() {
 // ============================================================================
 function openSettingsModal() {
   document.getElementById("cfgWebhookUrl").value = settings.webhookUrl || "";
+  document.getElementById("cfgEmail").value = settings.email || "";
   document.getElementById("cfgCurator").value = settings.curator || "";
   document.getElementById("cfgToken").value = settings.token || "";
   document.getElementById("slidesDeckLink").href = settings.slidesUrl || DEFAULT_SLIDES_URL;
@@ -3194,7 +3301,59 @@ document.getElementById("btnLogToggle").addEventListener("click", () => {
   if (!d.classList.contains("hidden")) renderLogDrawer();
 });
 document.getElementById("btnCloseLog").addEventListener("click", () => document.getElementById("logDrawer").classList.add("hidden"));
-document.getElementById("btnPullSheets").addEventListener("click", handlePullFromSheets);
+document.getElementById("btnPullSheets").addEventListener("click", () => handlePullFromSheets(false));
+
+async function applyAnnotatorEmail(rawEmail) {
+  const em = String(rawEmail || "").trim().toLowerCase();
+  const stEl = document.getElementById("annotatorStatus");
+  if (!em) {
+    settings.email = "";
+    saveSettings();
+    updateAnnotatorUI();
+    if (stEl) { stEl.classList.add("hidden"); }
+    return;
+  }
+  if (!isValidEmail(em)) {
+    if (stEl) {
+      stEl.style.color = "#ef4444";
+      stEl.textContent = "Please enter a valid email address (e.g. name@domain.org).";
+      stEl.classList.remove("hidden");
+    }
+    return;
+  }
+  settings.email = em;
+  saveSettings();
+  updateAnnotatorUI();
+  if ((settings.webhookUrl || "").trim()) {
+    if (stEl) {
+      stEl.style.color = "var(--accent)";
+      stEl.textContent = `Signed in as ${em} — checking previous votes...`;
+      stEl.classList.remove("hidden");
+    }
+    await handlePullFromSheets(true);
+  } else if (stEl) {
+    stEl.style.color = "#10b981";
+    stEl.textContent = `✓ Signed in as ${em}.`;
+    stEl.classList.remove("hidden");
+  }
+}
+
+document.getElementById("btnSignEmail").addEventListener("click", () => {
+  applyAnnotatorEmail(document.getElementById("quickEmailInp").value);
+});
+document.getElementById("quickEmailInp").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    applyAnnotatorEmail(e.currentTarget.value);
+  }
+});
+document.getElementById("btnClearEmail").addEventListener("click", () => {
+  settings.email = "";
+  saveSettings();
+  updateAnnotatorUI();
+  const stEl = document.getElementById("annotatorStatus");
+  if (stEl) stEl.classList.add("hidden");
+});
 document.getElementById("btnCopyJson").addEventListener("click", async () => {
   const payload = JSON.stringify({ schema: "channelsdb_2dprots_curator_v1", records: Object.values(reviews) }, null, 2);
   try { await navigator.clipboard.writeText(payload); alert(`Copied ${Object.keys(reviews).length} records to clipboard.`); }
@@ -3231,13 +3390,22 @@ document.getElementById("importFile").addEventListener("change", async e => {
 document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
 document.getElementById("btnCloseSettings").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
 document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  const rawEm = document.getElementById("cfgEmail").value.trim().toLowerCase();
+  const out = document.getElementById("settingsTestOut");
+  if (rawEm && !isValidEmail(rawEm)) {
+    out.className = "status-banner status-err";
+    out.textContent = "Please enter a valid annotator email address.";
+    return;
+  }
   settings.webhookUrl = document.getElementById("cfgWebhookUrl").value.trim();
+  settings.email = rawEm;
   settings.curator = document.getElementById("cfgCurator").value.trim();
   settings.token = document.getElementById("cfgToken").value.trim();
   saveSettings();
-  const out = document.getElementById("settingsTestOut");
+  updateAnnotatorUI();
   out.className = "status-banner status-ok";
   out.textContent = "Settings saved in browser.";
+  if (rawEm && settings.webhookUrl) handlePullFromSheets(true);
 });
 document.getElementById("btnTestWebhook").addEventListener("click", async () => {
   const url = document.getElementById("cfgWebhookUrl").value.trim();
@@ -3306,6 +3474,7 @@ window.addEventListener("keydown", e => {
 
 // Startup
 applyTheme();
+updateAnnotatorUI();
 document.getElementById("chkAutoSync").checked = Boolean(settings.autoSync);
 updateGlobalCounters();
 initCatalog();
