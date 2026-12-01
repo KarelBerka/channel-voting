@@ -1,6 +1,6 @@
 # ChannelsDB 2DProts + Mol* Voting Curator
 
-**Live Web App (GitHub Pages):** https://karelberka.github.io/channel-voting/  
+**Live Web App (GitHub Pages):** https://karelberka.github.io/channel-voting/ *(pre-connected to the **Channels Voting** Google Sheet — voters can submit votes immediately without any manual setup)*  
 **Target Google Sheet (Channels Voting):** https://docs.google.com/spreadsheets/d/1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE/edit?gid=0#gid=0
 
 A purely static web application (no Python server, no build step) for multi-user visual voting and curation of tunnels, pores, and artifacts across **all of ChannelsDB 2.0** (**85,344 structures** — 55,243 PDB + 30,101 AlphaFill) with live synchronization to **Google Sheets** (tunnel vote tallies + individual vote log) and optionally **Google Slides**.
