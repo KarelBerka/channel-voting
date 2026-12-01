@@ -7,8 +7,16 @@ A purely static web application (no Python server, no build step) for multi-user
 
 ## Files
 - [`index.html`](index.html) — the standalone static web application (hosted on GitHub Pages or opened directly in Chrome/Edge).
+- [`data/`](data/) — sharded literature-validated tunnel amino acids (`E1–E5`), Visual Audit figure residues, and source provenance (`lit_validation_index.json`, `lit_uniprot_index.json`, `lit_shards/`).
 - [`google_apps_script/Code.gs`](google_apps_script/Code.gs) — Google Apps Script webhook bound to the **Channels Voting** Google Sheet (`1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE`), maintaining both `Votes_Summary` and `Raw_Votes` (and optionally updating Google Slides).
 - [`sync_to_gslides.py`](sync_to_gslides.py) — optional batch script to sync exported JSON/JSONL records to Google Slides via the Antigravity `gslides` plugin.
+
+## Literature-Validated Tunnel Residues (`E1–E5` + Sources)
+- **4,969 ChannelsDB 2.0 PDB structures** (`E1`: 373, `E2`: 714, `E3`: 294, `E4`: 28, `E5`: 3,560) and **1,419 UniProt accessions** (mapped automatically to AlphaFill entries) carry normalized tunnel-lining amino acids and literature/figure provenance extracted from PDBe RIVET, Europe PMC, PubMed, UniProtKB, and Visual Tunnel Audit (`👁 FIG`).
+- Selecting a structure displays:
+  - Live overlap (`📚 N`) badges on ChannelsDB tunnel cards and `Matched w/ selected tunnel` residue chips.
+  - 3D Mol\* highlighting (`Lit. residues 3D`: green = matched with selected tunnel, magenta = literature-only, cyan = clicked residue).
+  - Clickable source citations (`PMID`, `PMCID` on Europe PMC, `DOI`), supporting text excerpts, and QuickGO ECO links.
 
 ## Google Sheets Structure (`Channels Voting`)
 1. **`Votes_Summary`** (1 row = 1 unique tunnel `record_key`):

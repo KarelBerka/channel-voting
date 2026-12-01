@@ -300,9 +300,50 @@
       border-radius: 50%; animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .kbd-hint-legacy {}
     kbd {
       padding: 1px 4px; border: 1px solid var(--bdr); border-radius: 4px;
       font-family: var(--mono); font-size: 10px; background: var(--bg);
+    }
+
+    /* Literature validation & tunnel residues panel */
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+      font-family: var(--mono); color: #fff; flex-shrink: 0;
+    }
+    .tier-E1 { background: #059669; }
+    .tier-E2 { background: #0d9488; }
+    .tier-E3 { background: #2563eb; }
+    .tier-E4 { background: #4f46e5; }
+    .tier-E5 { background: #64748b; }
+    .lit-panel { border-top: 1px solid var(--bdr); padding: 10px 12px; background: var(--surface); }
+    .lit-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .lit-filter-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; }
+    .lit-filter-btn {
+      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+      border: 1px solid var(--bdr); background: var(--surface-2); color: var(--muted); cursor: pointer;
+    }
+    .lit-filter-btn:hover { border-color: var(--accent); color: var(--fg); }
+    .lit-filter-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .lit-res-wrap { display: flex; flex-wrap: wrap; gap: 5px; max-height: 155px; overflow-y: auto; padding: 2px 0; }
+    .lit-res-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 7px; border-radius: 6px; font-family: var(--mono); font-size: 11px;
+      border: 1px solid var(--bdr); background: var(--surface-2); color: var(--fg); cursor: pointer;
+    }
+    .lit-res-chip:hover { border-color: var(--accent); }
+    .lit-res-chip.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.16); font-weight: 600; }
+    .lit-res-chip.selected { outline: 2px solid #38bdf8; border-color: #38bdf8 !important; background: rgba(56, 189, 248, 0.18) !important; }
+    .lit-refs-list { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; max-height: 240px; overflow-y: auto; }
+    .lit-ref-card {
+      padding: 7px 9px; border-radius: 7px; border: 1px solid var(--bdr);
+      background: var(--surface-2); font-size: 11.5px; line-height: 1.4;
+    }
+    .lit-ref-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; font-size: 10.5px; }
+    .lit-src-pill {
+      padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-weight: 600;
+      font-size: 10px; border: 1px solid var(--bdr); background: var(--surface); color: var(--fg);
     }
   </style>
 </head>
@@ -377,6 +418,10 @@
         <select id="catFilter" class="sel" style="width:100%;">
           <option value="all">All ChannelsDB (PDB + AlphaFill)</option>
           <option value="all_pdb">All PDB entries (55,243)</option>
+          <option value="lit_e1_e3">📚 Lit. validated E1–E3 + residues</option>
+          <option value="lit_all">📚 Lit. validated E1–E5 + residues</option>
+          <option value="lit_human">📚 Human lit. validated + residues</option>
+          <option value="lit_visual">👁 Visual Audit + figure residues</option>
           <option value="reviewed">ReviewedChannels (curated)</option>
           <option value="tm_pores">TransmembranePores (TM pores)</option>
           <option value="csa">CSATunnels (CSA active sites)</option>
@@ -386,7 +431,7 @@
         </select>
 
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filter ID..." />
+          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filter ID / gene / UniProt..." />
           <button id="btnRandQueue" class="btn btn-sm" title="Pick 25 random structures from the selected category">🎲 Queue 25</button>
         </div>
 
@@ -476,6 +521,9 @@
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
             <input id="chkMolLining" type="checkbox" checked /> Lining 3D
           </label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Highlight literature-validated tunnel residues in 3D Mol*">
+            <input id="chkMolLit" type="checkbox" checked /> Lit. residues 3D
+          </label>
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
             <input id="chkMolMembrane" type="checkbox" checked /> Membrane 3D
           </label>
@@ -486,6 +534,8 @@
         <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#1b9e77;display:inline-block;"></span>TM / α-helix</span>
         <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#0f766e;border:1.5px solid #facc15;display:inline-block;"></span>Lining SSE</span>
         <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:#60a5fa;display:inline-block;"></span>β-strand</span>
+        <span class="legend-item"><span style="width:8px;height:8px;border-radius:999px;background:#10b981;display:inline-block;"></span>Lit. ∩ Tunnel</span>
+        <span class="legend-item"><span style="width:8px;height:8px;border-radius:999px;background:#e879f9;display:inline-block;"></span>Lit. residue only</span>
         <span class="legend-item"><span style="width:12px;height:7px;border-radius:2px;background:rgba(245,158,11,0.35);border:1px dashed #d97706;display:inline-block;"></span>Membrane (±z_half)</span>
         <span class="legend-item"><span style="width:8px;height:8px;transform:rotate(45deg);background:#fef08a;border:1px solid #0f172a;display:inline-block;"></span>Origin</span>
         <span class="legend-item"><span style="width:9px;height:9px;border-radius:999px;border:1.5px dashed #ef4444;display:inline-block;"></span>Bottleneck</span>
@@ -503,6 +553,10 @@
           </div>
         </div>
         <div id="chanGrid" class="chan-grid"></div>
+      </div>
+
+      <div id="litPanel" class="lit-panel">
+        <div class="muted" style="font-size:11.5px;">Literature-validated tunnel residues &amp; sources will load when a structure is opened.</div>
       </div>
     </section>
 
@@ -754,12 +808,138 @@ let focusMode = true;
 let showOthers = true;
 let vizMode = "both"; // "both" | "2d" | "3d"
 let showMolLining = true;
+let showMolLit = true;
 let showMolMembrane = true;
 let molViewer = null;
 let molInitPromise = null;
 let molLastEntryId = "";
 let molRenderSeq = 0;
 let hasRequestedEntry = false;
+
+// Literature-validated tunnel amino acids (E1–E5 + Visual Audit)
+let litValIndex = null;       // pdb_id -> [tier, is_human, n_res, has_fig, uniprot, gene, lit_vs_cat]
+let litUniProtIndex = null;   // UNIPROT -> [pdb_id, tier, is_human, n_res, has_fig, gene]
+let litIndexPromise = null;
+const litShardCache = new Map();
+let currentLitDetail = null;  // { pdbId, mappedFromAlphaFill, ...shardEntry }
+let litReqSeq = 0;
+let litTierFilter = "all";    // "all" | "E1" | "E2" | "E3" | "E4" | "E5" | "FIG" | "matched"
+let selectedLitResNum = null;
+
+const LIT_TIER_META = {
+  E1: { label: "E1 · Direct ligand/ion in tunnel (X-ray/Cryo-EM)", short: "Direct struct." },
+  E2: { label: "E2 · Experimental mutagenesis / patch-clamp / DMS", short: "Mutagenesis" },
+  E3: { label: "E3 · Molecular dynamics / water or ligand flux", short: "MD / Flux" },
+  E4: { label: "E4 · Computed geometry cited in paper", short: "Static geom." },
+  E5: { label: "E5 · Curated / literature mention", short: "Lit. assert." },
+};
+
+async function ensureLitIndexes() {
+  if (litValIndex && litUniProtIndex) return true;
+  if (litIndexPromise) return litIndexPromise;
+  litIndexPromise = (async () => {
+    try {
+      const [idx, up] = await Promise.all([
+        fetchJsonSafe("data/lit_validation_index.json"),
+        fetchJsonSafe("data/lit_uniprot_index.json"),
+      ]);
+      litValIndex = idx || {};
+      litUniProtIndex = up || {};
+      return Boolean(idx);
+    } catch (_) {
+      litValIndex = {};
+      litUniProtIndex = {};
+      return false;
+    }
+  })();
+  return litIndexPromise;
+}
+
+function getLitIndexSummary(src, id) {
+  if (!id) return null;
+  if (src === "alphafill") {
+    const up = litUniProtIndex?.[String(id).toUpperCase()];
+    if (!up) return null;
+    return { pdbId: up[0], tier: up[1], isHuman: up[2], nRes: up[3], hasFig: up[4], uniprot: String(id).toUpperCase(), gene: up[5], mapped: true };
+  }
+  const pdb = String(id).toLowerCase();
+  const row = litValIndex?.[pdb];
+  if (!row) return null;
+  return { pdbId: pdb, tier: row[0], isHuman: row[1], nRes: row[2], hasFig: row[3], uniprot: row[4], gene: row[5], litCat: row[6], mapped: false };
+}
+
+async function fetchLitShardEntry(pdbId) {
+  const pdb = String(pdbId || "").toLowerCase();
+  if (!pdb) return null;
+  const key = pdb[0];
+  if (!litShardCache.has(key)) {
+    const data = await fetchJsonSafe(`data/lit_shards/${key}.json`);
+    litShardCache.set(key, data || {});
+  }
+  return litShardCache.get(key)?.[pdb] || null;
+}
+
+async function loadLitDetailForCurrentEntry() {
+  const seq = ++litReqSeq;
+  currentLitDetail = null;
+  litTierFilter = "all";
+  selectedLitResNum = null;
+  renderLitPanel();
+  if (!currentEntry) return;
+  const ok = await ensureLitIndexes();
+  if (seq !== litReqSeq || !currentEntry) return;
+  if (!ok && (!litValIndex || !Object.keys(litValIndex).length)) {
+    renderLitPanel("Literature dataset unavailable (open via HTTP / GitHub Pages to load data/lit_*).");
+    return;
+  }
+  const sum = getLitIndexSummary(currentEntry.src, currentEntry.entryId);
+  if (!sum) {
+    renderLitPanel();
+    return;
+  }
+  const entry = await fetchLitShardEntry(sum.pdbId);
+  if (seq !== litReqSeq || !currentEntry) return;
+  if (entry) {
+    currentLitDetail = Object.assign({ pdbId: sum.pdbId, mappedFromAlphaFill: sum.mapped }, entry);
+    renderChannelList();
+    renderLitPanel();
+    if (vizMode !== "2d") updateMolstar3D(false);
+    // Refresh catalog badges once index is ready
+    if (catalog) applyCatalogFilterPreservingSelection();
+  } else {
+    renderLitPanel();
+  }
+}
+
+function getChannelLiningSeqSet(chan) {
+  const nums = new Set();
+  if (!chan || !chan.liningSet) return nums;
+  for (const key of chan.liningSet) {
+    const parts = key.split(":");
+    const n = parseInt(parts[parts.length - 1], 10);
+    if (Number.isFinite(n)) nums.add(n);
+  }
+  return nums;
+}
+
+function getChannelLitOverlapCount(chan) {
+  if (!currentLitDetail || !Array.isArray(currentLitDetail.res)) return 0;
+  const seqSet = getChannelLiningSeqSet(chan);
+  if (!seqSet.size) return 0;
+  let k = 0;
+  for (const r of currentLitDetail.res) {
+    if (seqSet.has(r[0])) k++;
+  }
+  return k;
+}
+
+function applyCatalogFilterPreservingSelection() {
+  const prevPage = catPage;
+  applyCatalogFilter();
+  catPage = prevPage;
+  renderCatalogPage();
+  highlightActiveCatalogRow();
+}
 
 let reviews = {};
 let communityTallies = {}; // record_key -> { votes_for, votes_uncertain, votes_against, total_votes, consensus, tunnel_name }
@@ -1651,6 +1831,7 @@ async function loadChannelsDBEntry(src, rawId) {
       membraneSource,
       membraneCenterM,
       membraneRadius,
+      caByAuth: ca.byAuth,
       invTransformFn,
       structureCifUrl,
       sses,
@@ -1666,6 +1847,7 @@ async function loadChannelsDBEntry(src, rawId) {
 
     renderEntryUI();
     highlightActiveCatalogRow();
+    loadLitDetailForCurrentEntry();
   } catch (err) {
     document.getElementById("svgStage").innerHTML =
       `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#ef4444;padding:24px;text-align:center;">Load error: ${escHtml(err.message)}</div>`;
@@ -2092,6 +2274,85 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
     }
   }
 
+  // Highlight literature-validated tunnel residues (green = matched with tunnel, magenta = lit only, cyan = focused residue)
+  if (showMolLit && currentLitDetail && Array.isArray(currentLitDetail.res) && currentLitDetail.res.length) {
+    const seqToChains = new Map();
+    if (entry.caByAuth && entry.caByAuth.size) {
+      for (const k of entry.caByAuth.keys()) {
+        const idxCol = k.lastIndexOf(":");
+        if (idxCol <= 0) continue;
+        const chId = k.slice(0, idxCol);
+        const seqNum = parseInt(k.slice(idxCol + 1), 10);
+        if (!Number.isFinite(seqNum)) continue;
+        if (!seqToChains.has(seqNum)) seqToChains.set(seqNum, []);
+        seqToChains.get(seqNum).push(chId);
+      }
+    }
+    const liningSeqs = getChannelLiningSeqSet(chan);
+    const matchedSel = [];
+    const litOnlySel = [];
+    const selectedSel = [];
+    let selectedLabelTxt = "";
+    for (const r of currentLitDetail.res) {
+      const seqNum = r[0];
+      const chains = seqToChains.get(seqNum) || [];
+      if (!chains.length) continue;
+      const isSel = selectedLitResNum !== null && seqNum === selectedLitResNum;
+      const isMatch = liningSeqs.has(seqNum);
+      for (const chId of chains) {
+        const selObj = { auth_asym_id: chId, auth_seq_id: seqNum };
+        if (isSel) {
+          selectedSel.push(selObj);
+          if (!selectedLabelTxt) selectedLabelTxt = `${r[1]}${r[0]} (${r[2]})`;
+        } else if (isMatch) {
+          matchedSel.push(selObj);
+        } else {
+          litOnlySel.push(selObj);
+        }
+      }
+    }
+    if (litOnlySel.length) {
+      structChildren.push({
+        kind: "component",
+        params: { selector: litOnlySel },
+        children: [
+          {
+            kind: "representation",
+            params: { type: "ball_and_stick" },
+            children: [{ kind: "color", params: { color: "#e879f9" } }],
+          },
+        ],
+      });
+    }
+    if (matchedSel.length) {
+      structChildren.push({
+        kind: "component",
+        params: { selector: matchedSel },
+        children: [
+          {
+            kind: "representation",
+            params: { type: "ball_and_stick" },
+            children: [{ kind: "color", params: { color: "#10b981" } }],
+          },
+        ],
+      });
+    }
+    if (selectedSel.length) {
+      structChildren.push({
+        kind: "component",
+        params: { selector: selectedSel },
+        children: [
+          {
+            kind: "representation",
+            params: { type: "ball_and_stick" },
+            children: [{ kind: "color", params: { color: "#38bdf8" } }],
+          },
+          { kind: "label", params: { text: selectedLabelTxt || "Selected lit. residue" } },
+        ],
+      });
+    }
+  }
+
   const rootChildren = [
     { kind: "canvas", params: { background_color: bg } },
     {
@@ -2501,6 +2762,10 @@ function renderChannelList() {
     const tallyLine = t && t.total_votes > 0
       ? ` · <span style="color:#10b981;">✓${t.votes_for}</span>/<span style="color:#f59e0b;">?${t.votes_uncertain}</span>/<span style="color:#ef4444;">✕${t.votes_against}</span>`
       : "";
+    const litHit = getChannelLitOverlapCount(ch);
+    const litBadge = litHit > 0
+      ? ` <span class="pill" style="padding:0 5px;font-size:9.5px;border-color:#10b981;color:#10b981;" title="${litHit} literature-validated residue(s) line this tunnel">📚${litHit}</span>`
+      : "";
     return `<button class="chan-btn ${active}" data-cidx="${idx}">
       <div class="chan-top">
         <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">
@@ -2508,6 +2773,7 @@ function renderChannelList() {
           <strong style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(lbl)}</strong>
         </span>
         <span style="display:inline-flex;align-items:center;gap:3px;">
+          ${litBadge}
           <span class="muted" style="font-size:10px;">${syncMark}</span>
           <span class="dot" style="background:${vDot};border:1px solid ${vDot === "transparent" ? "var(--bdr)" : vDot};"></span>
         </span>
@@ -2584,6 +2850,7 @@ function renderSelectedChannel() {
   const rev = getReview(ch.recordKey);
   syncFormButtons(rev);
   renderCommunityVotesBox(ch);
+  renderLitPanel();
   document.getElementById("tunnelLabelInp").value = rev?.tunnel_label ?? ch.existingName ?? "";
   document.getElementById("tunnelDescInp").value = rev?.description ?? "";
 
@@ -2599,6 +2866,158 @@ function renderSelectedChannel() {
     statusBox.textContent = `Saved locally — click "☁ Save vote to Google Sheets" to upload.`;
   } else {
     statusBox.className = "status-banner hidden";
+  }
+}
+
+function formatRefLinksHtml(ref) {
+  const parts = [];
+  if (ref.pmid) {
+    parts.push(`<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(ref.pmid)}/" target="_blank" rel="noopener">PMID:${escHtml(ref.pmid)} ↗</a>`);
+  }
+  if (ref.pmcid) {
+    parts.push(`<a href="https://europepmc.org/article/PMC/${encodeURIComponent(ref.pmcid)}" target="_blank" rel="noopener">${escHtml(ref.pmcid)} ↗</a>`);
+  }
+  if (ref.doi) {
+    parts.push(`<a href="https://doi.org/${encodeURI(ref.doi)}" target="_blank" rel="noopener">DOI ↗</a>`);
+  }
+  return parts.join(" · ");
+}
+
+function renderLitPanel(statusMsg = "") {
+  const host = document.getElementById("litPanel");
+  if (!host) return;
+  if (statusMsg) {
+    host.innerHTML = `<div class="muted" style="font-size:11.5px;">${escHtml(statusMsg)}</div>`;
+    return;
+  }
+  if (!currentEntry) {
+    host.innerHTML = `<div class="muted" style="font-size:11.5px;">Open a structure to inspect literature-validated tunnel amino acids &amp; sources.</div>`;
+    return;
+  }
+  if (!currentLitDetail) {
+    const waitTxt = !litValIndex
+      ? "Loading literature validation index..."
+      : `No literature-curated tunnel amino acids recorded yet for ${escHtml(currentEntry.entryId.toUpperCase())}.`;
+    host.innerHTML = `<div class="muted" style="font-size:11.5px;">${waitTxt}</div>`;
+    return;
+  }
+
+  const d = currentLitDetail;
+  const ch = getSelectedChannel();
+  const liningSeqs = getChannelLiningSeqSet(ch);
+  const tierMeta = LIT_TIER_META[d.t] || { label: d.t, short: d.t };
+
+  const totalMatched = d.res.filter(r => liningSeqs.has(r[0])).length;
+  const counts = { all: d.res.length, E1: 0, E2: 0, E3: 0, E4: 0, E5: 0, FIG: 0, matched: totalMatched };
+  for (const r of d.res) {
+    if (counts[r[2]] !== undefined) counts[r[2]]++;
+    if (Array.isArray(r[3]) && r[3].includes("FIG")) counts.FIG++;
+  }
+
+  const filteredRes = d.res.filter(r => {
+    if (litTierFilter === "all") return true;
+    if (litTierFilter === "FIG") return Array.isArray(r[3]) && r[3].includes("FIG");
+    if (litTierFilter === "matched") return liningSeqs.has(r[0]);
+    return r[2] === litTierFilter;
+  });
+
+  const catPill = d.cat === "DISTAL_TUNNEL_RESIDUES_ONLY"
+    ? `<span class="pill" style="border-color:#0ea5e9;color:var(--accent);">Distal tunnel (non-catalytic)</span>`
+    : d.cat === "OVERLAPS_CATALYTIC_SITE"
+      ? `<span class="pill" style="border-color:#f59e0b;color:#f59e0b;">Overlaps catalytic site</span>`
+      : "";
+  const vaPill = d.va ? `<span class="pill" style="border-color:#10b981;color:#10b981;">👁 Visual Audit confirmed</span>` : "";
+  const mapNote = d.mappedFromAlphaFill
+    ? `<span class="pill">Mapped via UniProt ${escHtml(currentEntry.entryId)} → PDB ${escHtml(d.pdbId.toUpperCase())}</span>`
+    : "";
+
+  const filterDefs = [
+    ["all", `All (${counts.all})`],
+    ["E1", `E1 (${counts.E1})`],
+    ["E2", `E2 (${counts.E2})`],
+    ["E3", `E3 (${counts.E3})`],
+    ["E4", `E4 (${counts.E4})`],
+    ["E5", `E5 (${counts.E5})`],
+    ["FIG", `👁 Figure (${counts.FIG})`],
+    ["matched", `✓ In selected tunnel (${counts.matched})`],
+  ].filter(([k, _]) => k === "all" || counts[k] > 0);
+
+  const chipsHtml = filteredRes.map(r => {
+    const [num, aa3, tier, srcs, refs, muts] = r;
+    const isMatched = liningSeqs.has(num);
+    const isSel = selectedLitResNum === num;
+    const hasFig = Array.isArray(srcs) && srcs.includes("FIG");
+    const tip = `${aa3}${num} | Tier: ${tier} | Sources: ${(srcs || []).join(", ")}${muts?.length ? " | Mut: " + muts.join(", ") : ""} | Refs: ${(refs || []).join(", ")}`;
+    return `<button type="button" class="lit-res-chip ${isMatched ? "matched" : ""} ${isSel ? "selected" : ""}" data-lit-res="${num}" title="${escHtml(tip)}">
+      <span class="tier-badge tier-${escHtml(tier)}" style="padding:0 4px;font-size:9px;">${escHtml(tier)}</span>
+      <span>${escHtml(aa3)}${num}</span>
+      ${isMatched ? `<span style="color:#10b981;">✓</span>` : ""}
+      ${hasFig ? `<span style="font-size:10px;">👁</span>` : ""}
+    </button>`;
+  }).join("") || `<span class="muted" style="font-size:11px;">No residues match this filter.</span>`;
+
+  // Collect matching references (either all for PDB, or only refs citing the clicked residue)
+  const selectedResObj = selectedLitResNum !== null ? d.res.find(r => r[0] === selectedLitResNum) : null;
+  const activeRefIds = selectedResObj ? new Set(selectedResObj[4] || []) : null;
+  const refEntries = Object.entries(d.refs || {}).filter(([rk]) => !activeRefIds || activeRefIds.has(rk));
+
+  const refsHtml = refEntries.map(([rk, rv]) => {
+    const citedByPaper = d.res.filter(r => (r[4] || []).includes(rk)).map(r => `${r[1]}${r[0]}`).slice(0, 14);
+    const linksHtml = formatRefLinksHtml(rv) || `<span class="mono muted">${escHtml(rk)}</span>`;
+    return `<div class="lit-ref-card">
+      <div class="lit-ref-meta">
+        <span class="tier-badge tier-${escHtml(rv.t)}">${escHtml(rv.t)}</span>
+        <span class="lit-src-pill">${escHtml(rv.s || "LIT")}</span>
+        ${rv.y ? `<span class="mono muted">${rv.y}</span>` : ""}
+        <span>${linksHtml}</span>
+      </div>
+      ${rv.q ? `<div style="color:var(--fg);">“${escHtml(rv.q)}”</div>` : ""}
+      ${citedByPaper.length ? `<div class="mono muted" style="font-size:10.5px;margin-top:3px;">Residues: ${escHtml(citedByPaper.join(", "))}${d.res.filter(r => (r[4] || []).includes(rk)).length > 14 ? "…" : ""}</div>` : ""}
+    </div>`;
+  }).join("") || `<div class="muted" style="font-size:11px;">No reference details stored for this residue.</div>`;
+
+  host.innerHTML = `
+    <div class="lit-hd">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="font-weight:700;font-size:12px;">📚 Literature-Validated Tunnel Amino Acids</span>
+        <span class="tier-badge tier-${escHtml(d.t)}" title="${escHtml(tierMeta.label)}">${escHtml(d.t)} · ${escHtml(tierMeta.short)}</span>
+        ${d.eco ? `<a class="mono muted" style="font-size:10.5px;" href="https://www.ebi.ac.uk/QuickGO/term/${encodeURIComponent(d.eco)}" target="_blank" rel="noopener">${escHtml(d.eco)} ↗</a>` : ""}
+        ${vaPill}
+        ${catPill}
+        ${mapNote}
+      </div>
+      <div class="mono" style="font-size:11px;color:${totalMatched > 0 ? "#10b981" : "var(--muted)"};">
+        Matched w/ selected tunnel: <strong>${totalMatched} / ${d.res.length}</strong>
+      </div>
+    </div>
+    <div class="lit-filter-row">
+      ${filterDefs.map(([k, lbl]) => `<button type="button" class="lit-filter-btn ${litTierFilter === k ? "active" : ""}" data-lfilter="${k}">${escHtml(lbl)}</button>`).join("")}
+      ${selectedResObj ? `<button type="button" id="btnClrLitRes" class="btn btn-sm" style="margin-left:auto;">Filtering ${escHtml(selectedResObj[1])}${selectedResObj[0]} · Clear ✕</button>` : ""}
+    </div>
+    <div class="lit-res-wrap">${chipsHtml}</div>
+    <div style="font-size:11px;font-weight:600;color:var(--muted);margin-top:8px;">
+      Source papers &amp; evidence ${selectedResObj ? `for ${escHtml(selectedResObj[1])}${selectedResObj[0]}` : `(top ${refEntries.length})`} — click a residue chip to filter sources &amp; highlight in 3D:
+    </div>
+    <div class="lit-refs-list">${refsHtml}</div>
+  `;
+
+  host.querySelectorAll("[data-lfilter]").forEach(b => b.addEventListener("click", () => {
+    litTierFilter = b.dataset.lfilter;
+    renderLitPanel();
+  }));
+  host.querySelectorAll("[data-lit-res]").forEach(b => b.addEventListener("click", () => {
+    const num = Number(b.dataset.litRes);
+    selectedLitResNum = (selectedLitResNum === num) ? null : num;
+    renderLitPanel();
+    if (vizMode !== "2d") updateMolstar3D(false);
+  }));
+  const clrBtn = document.getElementById("btnClrLitRes");
+  if (clrBtn) {
+    clrBtn.addEventListener("click", () => {
+      selectedLitResNum = null;
+      renderLitPanel();
+      if (vizMode !== "2d") updateMolstar3D(false);
+    });
   }
 }
 
@@ -2917,7 +3336,10 @@ async function handlePullFromSheets(silent = false) {
 // Catalog Browser (All 85,344 ChannelsDB 2.0 Entries)
 // ============================================================================
 async function initCatalog() {
-  const data = await fetchJsonSafe(`${CDB_API}/content`);
+  const [data] = await Promise.all([
+    fetchJsonSafe(`${CDB_API}/content`),
+    ensureLitIndexes(),
+  ]);
   if (!data) {
     document.getElementById("catalogSub").textContent = "Catalog unavailable — you can still enter any PDB / UniProt ID directly.";
     document.getElementById("entryList").innerHTML = `<div class="muted" style="padding:10px;">Failed to load /api/content.</div>`;
@@ -2927,8 +3349,10 @@ async function initCatalog() {
   catalog = data;
   const nPdb = Object.keys(catalog.PDB || {}).length;
   const nAf = Object.keys(catalog.AlphaFill || {}).length;
+  const nLit = litValIndex ? Object.keys(litValIndex).length : 0;
   document.getElementById("catalogSub").textContent =
-    `Live ChannelsDB 2.0 catalog: ${(nPdb + nAf).toLocaleString("en-US")} structures (${nPdb.toLocaleString("en-US")} PDB + ${nAf.toLocaleString("en-US")} AlphaFill)`;
+    `Live ChannelsDB 2.0: ${(nPdb + nAf).toLocaleString("en-US")} structures (${nPdb.toLocaleString("en-US")} PDB + ${nAf.toLocaleString("en-US")} AlphaFill)` +
+    (nLit ? ` · ${nLit.toLocaleString("en-US")} lit.-validated w/ residues` : "");
   applyCatalogFilter();
   if (!hasRequestedEntry) loadRandomProtein();
 }
@@ -2937,14 +3361,23 @@ function applyCatalogFilter() {
   if (!catalog) return;
   const cat = document.getElementById("catFilter").value;
   const q = document.getElementById("catSearch").value.trim().toLowerCase();
+  const isLitCat = cat.startsWith("lit_");
   const out = [];
 
   if (cat !== "alphafill") {
     for (const [id, c] of Object.entries(catalog.PDB || {})) {
-      if (q && !id.toLowerCase().includes(q)) continue;
+      const lit = litValIndex?.[id.toLowerCase()];
+      if (q) {
+        const hay = `${id} ${lit ? (lit[4] + " " + lit[5]) : ""}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
       let keep = false;
       if (cat === "all") keep = Array.isArray(c) && c.some(v => v > 0);
       else if (cat === "all_pdb") keep = true;
+      else if (cat === "lit_e1_e3") keep = Boolean(lit && (lit[0] === "E1" || lit[0] === "E2" || lit[0] === "E3"));
+      else if (cat === "lit_all") keep = Boolean(lit);
+      else if (cat === "lit_human") keep = Boolean(lit && lit[1] === 1);
+      else if (cat === "lit_visual") keep = Boolean(lit && lit[3] === 1);
       else if (cat === "reviewed") keep = (c[2] + c[3]) > 0;
       else if (cat === "tm_pores") keep = (c[6] + c[7]) > 0;
       else if (cat === "csa") keep = (c[0] + c[1]) > 0;
@@ -2953,10 +3386,20 @@ function applyCatalogFilter() {
       if (keep) out.push({ src: "pdb", id, counts: c });
     }
   }
-  if (cat === "all" || cat === "alphafill") {
+  if (cat === "all" || cat === "alphafill" || isLitCat) {
     for (const [id, c] of Object.entries(catalog.AlphaFill || {})) {
-      if (q && !id.toLowerCase().includes(q)) continue;
-      if ((c[0] || 0) + (c[1] || 0) > 0) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
+      if ((c[0] || 0) + (c[1] || 0) <= 0) continue;
+      const upLit = litUniProtIndex?.[id.toUpperCase()];
+      if (q) {
+        const hay = `${id} ${upLit ? upLit[5] : ""}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+      let keepAf = !isLitCat;
+      if (cat === "lit_e1_e3") keepAf = Boolean(upLit && (upLit[1] === "E1" || upLit[1] === "E2" || upLit[1] === "E3"));
+      else if (cat === "lit_all") keepAf = Boolean(upLit);
+      else if (cat === "lit_human") keepAf = Boolean(upLit && upLit[2] === 1);
+      else if (cat === "lit_visual") keepAf = Boolean(upLit && upLit[4] === 1);
+      if (keepAf) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
     }
   }
 
@@ -3006,6 +3449,10 @@ function renderCatalogPage() {
   listEl.innerHTML = slice.map((item, localIdx) => {
     const active = currentEntry && currentEntry.src === item.src && currentEntry.entryId.toLowerCase() === item.id.toLowerCase() ? "active" : "";
     const badges = [];
+    const litSum = getLitIndexSummary(item.src, item.id);
+    if (litSum) {
+      badges.push(`<span class="tier-badge tier-${escHtml(litSum.tier)}" style="font-size:9.5px;padding:1px 4px;" title="Literature validated (${litSum.tier}, ${litSum.nRes} tunnel residues${litSum.gene ? ", " + litSum.gene : ""})">${escHtml(litSum.tier)}:${litSum.nRes}</span>`);
+    }
     if (item.src === "alphafill") {
       if (item.counts[0]) badges.push(`<span class="tiny-badge" style="background:#ca8a04;">M:${item.counts[0]}</span>`);
       if (item.counts[1]) badges.push(`<span class="tiny-badge" style="background:#a16207;">C:${item.counts[1]}</span>`);
@@ -3018,7 +3465,7 @@ function renderCatalogPage() {
       if (c[8] + c[9] && badges.length < 3) badges.push(`<span class="tiny-badge" style="background:#ec4899;">PRO:${c[8] + c[9]}</span>`);
     }
     const gIdx = catPage * CAT_PAGE_SIZE + localIdx;
-    return `<button class="entry-item ${active}" data-src="${item.src}" data-id="${item.id}" data-gidx="${gIdx}">
+    return `<button class="entry-item ${active}" data-src="${item.src}" data-id="${item.id}" data-gidx="${gIdx}" title="${litSum?.gene ? escHtml(litSum.gene + (litSum.uniprot ? " · " + litSum.uniprot : "")) : ""}">
       <span class="entry-id">${escHtml(item.id.toUpperCase())}</span>
       <span class="entry-badges">${badges.slice(0, 3).join("")}</span>
     </button>`;
@@ -3275,6 +3722,7 @@ document.getElementById("btnResetPhi").addEventListener("click", () => {
 document.getElementById("chkFocus").addEventListener("change", e => { focusMode = e.target.checked; renderSelectedChannel(); });
 document.getElementById("chkOthers").addEventListener("change", e => { showOthers = e.target.checked; renderSelectedChannel(); });
 document.getElementById("chkMolLining").addEventListener("change", e => { showMolLining = e.target.checked; updateMolstar3D(false); });
+document.getElementById("chkMolLit").addEventListener("change", e => { showMolLit = e.target.checked; updateMolstar3D(false); });
 document.getElementById("chkMolMembrane").addEventListener("change", e => { showMolMembrane = e.target.checked; updateMolstar3D(false); });
 document.getElementById("btnFocus3d").addEventListener("click", () => updateMolstar3D(true));
 ["vizBoth", "viz2d", "viz3d"].forEach(id => {
@@ -3511,6 +3959,7 @@ updateAnnotatorUI();
 document.getElementById("chkAutoSync").checked = Boolean(settings.autoSync);
 updateGlobalCounters();
 fetchCommunityTallies();
+ensureLitIndexes();
 (() => {
   try {
     const sp = new URLSearchParams(window.location.search);
