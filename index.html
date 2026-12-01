@@ -362,6 +362,7 @@
           <input id="jumpInput" class="inp mono" placeholder="PDB (1tqn, 1j4n) or UniProt (P08684)" autocomplete="off" />
           <button type="submit" class="btn btn-primary">Load</button>
         </form>
+        <button id="btnRandomProtein" type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px;" title="Load a random protein from the selected category [N]">🎲 Random protein [N]</button>
 
         <div class="preset-wrap" title="Quick example structures from ChannelsDB 2.0">
           <button class="preset-chip" data-src="pdb" data-id="1tqn">1tqn (CYP3A4)</button>
@@ -374,6 +375,7 @@
 
         <label class="field-lbl">Category across ChannelsDB 2.0</label>
         <select id="catFilter" class="sel" style="width:100%;">
+          <option value="all">All ChannelsDB (PDB + AlphaFill)</option>
           <option value="all_pdb">All PDB entries (55,243)</option>
           <option value="reviewed">ReviewedChannels (curated)</option>
           <option value="tm_pores">TransmembranePores (TM pores)</option>
@@ -424,6 +426,7 @@
             <button id="viz2d" class="seg-btn" data-viz="2d">2DProts</button>
             <button id="viz3d" class="seg-btn" data-viz="3d">3D Mol*</button>
           </div>
+          <button id="btnRandomProteinTop" type="button" class="btn btn-sm" title="Load a random protein from the selected category [N]">🎲 Random</button>
           <a id="cdbExtLink" href="https://channelsdb2.biodata.ceitec.cz/" target="_blank" rel="noopener" class="btn btn-sm">↗ ChannelsDB 2.0</a>
           <button id="btnDlSvg" class="btn btn-sm" disabled>⬇ SVG</button>
           <button id="btnDlPng" class="btn btn-sm" disabled>⬇ 2D PNG</button>
@@ -2932,16 +2935,12 @@ function applyCatalogFilter() {
   const q = document.getElementById("catSearch").value.trim().toLowerCase();
   const out = [];
 
-  if (cat === "alphafill") {
-    for (const [id, c] of Object.entries(catalog.AlphaFill || {})) {
-      if (q && !id.toLowerCase().includes(q)) continue;
-      if ((c[0] || 0) + (c[1] || 0) > 0) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
-    }
-  } else {
+  if (cat !== "alphafill") {
     for (const [id, c] of Object.entries(catalog.PDB || {})) {
       if (q && !id.toLowerCase().includes(q)) continue;
       let keep = false;
-      if (cat === "all_pdb") keep = true;
+      if (cat === "all") keep = Array.isArray(c) && c.some(v => v > 0);
+      else if (cat === "all_pdb") keep = true;
       else if (cat === "reviewed") keep = (c[2] + c[3]) > 0;
       else if (cat === "tm_pores") keep = (c[6] + c[7]) > 0;
       else if (cat === "csa") keep = (c[0] + c[1]) > 0;
@@ -2950,11 +2949,38 @@ function applyCatalogFilter() {
       if (keep) out.push({ src: "pdb", id, counts: c });
     }
   }
+  if (cat === "all" || cat === "alphafill") {
+    for (const [id, c] of Object.entries(catalog.AlphaFill || {})) {
+      if (q && !id.toLowerCase().includes(q)) continue;
+      if ((c[0] || 0) + (c[1] || 0) > 0) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
+    }
+  }
 
   filteredEntries = out;
   catPage = 0;
   document.getElementById("catBadge").textContent = out.length.toLocaleString("en-US");
   renderCatalogPage();
+}
+
+function loadRandomProtein() {
+  let pool = (filteredEntries || []).filter(x => Array.isArray(x.counts) ? x.counts.some(v => v > 0) : true);
+  if (!pool.length) {
+    pool = Array.from(document.querySelectorAll(".preset-chip")).map(el => ({
+      src: el.dataset.src,
+      id: el.dataset.id,
+    }));
+  }
+  if (!pool.length) return;
+  if (pool.length > 1 && currentEntry) {
+    const curSrc = currentEntry.src;
+    const curId = String(currentEntry.entryId || "").toLowerCase();
+    const withoutCurrent = pool.filter(x => !(x.src === curSrc && String(x.id).toLowerCase() === curId));
+    if (withoutCurrent.length) pool = withoutCurrent;
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const jumpInp = document.getElementById("jumpInput");
+  if (jumpInp) jumpInp.value = pick.id;
+  loadChannelsDBEntry(pick.src, pick.id);
 }
 
 function renderCatalogPage() {
@@ -3189,6 +3215,8 @@ document.getElementById("catSearch").addEventListener("input", () => { randomQue
 document.getElementById("catPrev").addEventListener("click", () => { catPage--; renderCatalogPage(); });
 document.getElementById("catNext").addEventListener("click", () => { catPage++; renderCatalogPage(); });
 document.getElementById("btnRandQueue").addEventListener("click", () => startRandomQueue(25));
+document.getElementById("btnRandomProtein").addEventListener("click", loadRandomProtein);
+document.getElementById("btnRandomProteinTop").addEventListener("click", loadRandomProtein);
 document.getElementById("qPrev").addEventListener("click", () => {
   if (!randomQueue) return;
   queueIdx = (queueIdx - 1 + randomQueue.length) % randomQueue.length;
@@ -3464,6 +3492,7 @@ window.addEventListener("keydown", e => {
   else if (e.key === "ArrowDown") { e.preventDefault(); document.getElementById("btnNextChan").click(); }
   else if (e.key === "ArrowUp") { e.preventDefault(); document.getElementById("btnPrevChan").click(); }
   else if (e.key.toLowerCase() === "r") { e.preventDefault(); document.getElementById("btnResetPhi").click(); }
+  else if (e.key.toLowerCase() === "n") { e.preventDefault(); loadRandomProtein(); }
   else if (e.key.toLowerCase() === "f") {
     e.preventDefault();
     focusMode = !focusMode;
