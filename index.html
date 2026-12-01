@@ -470,14 +470,15 @@
       <div class="card-bd">
         <div id="existingCdbBox" class="hidden" style="padding:6px 8px;border-radius:7px;border:1px solid var(--bdr);background:var(--surface-2);margin-bottom:8px;font-size:11.5px;"></div>
 
-        <label class="field-lbl" style="margin-top:0;">Verdict (keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</label>
+        <label class="field-lbl" style="margin-top:0;">Vote / Verdict (keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>)</label>
         <div class="verdict-row">
-          <button id="vTrue" class="btn" data-verdict="true_tunnel">✓ True tunnel</button>
+          <button id="vTrue" class="btn" data-verdict="true_tunnel">✓ For (True)</button>
           <button id="vUnc" class="btn" data-verdict="uncertain">? Uncertain</button>
-          <button id="vArt" class="btn" data-verdict="artifact">✕ Artifact</button>
+          <button id="vArt" class="btn" data-verdict="artifact">✕ Against (Artifact)</button>
         </div>
+        <div id="communityVotesBox" class="hidden" style="margin-top:6px;padding:5px 8px;border-radius:7px;border:1px solid var(--bdr);background:var(--surface-2);font-size:11px;"></div>
 
-        <label class="field-lbl" for="tunnelLabelInp">Tunnel name / label (used in slide title &amp; Sheets)</label>
+        <label class="field-lbl" for="tunnelLabelInp">Tunnel name / label (shown in Sheets &amp; Slide title)</label>
         <input id="tunnelLabelInp" class="inp" style="width:100%;" placeholder="e.g. Main substrate tunnel 2a / Surface groove..." />
 
         <label class="field-lbl" for="tunnelDescInp">Detailed comment &amp; observations</label>
@@ -492,13 +493,13 @@
         <div class="sync-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11.5px;">
             <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-              <input id="tgtSlides" type="checkbox" checked /> Google Slides
-            </label>
-            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
               <input id="tgtSheets" type="checkbox" checked /> Google Sheets
             </label>
-            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Automatically upload to Google when a verdict is selected">
-              <input id="chkAutoSync" type="checkbox" /> Auto-sync
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input id="tgtSlides" type="checkbox" /> Google Slides
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Automatically upload vote to Google Sheets when a verdict is clicked">
+              <input id="chkAutoSync" type="checkbox" checked /> Auto-sync
             </label>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:11px;">
@@ -510,7 +511,7 @@
             </select>
           </div>
           <div style="display:flex;gap:6px;">
-            <button id="btnSaveGoogle" class="btn btn-primary" style="flex:1;justify-content:center;">☁ Save to GSlides + GSheets [Ctrl+S]</button>
+            <button id="btnSaveGoogle" class="btn btn-primary" style="flex:1;justify-content:center;">☁ Save vote to Google Sheets [Ctrl+S]</button>
           </div>
           <div id="syncStatusBox" class="status-banner hidden"></div>
         </div>
@@ -541,11 +542,18 @@
       </div>
       <div class="card-bd" style="display:flex;flex-direction:column;gap:10px;">
         <div style="padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--bdr);font-size:12px;">
-          <strong>Preconfigured Google Slides presentation:</strong><br/>
-          <a id="slidesDeckLink" href="https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit" target="_blank" rel="noopener">
-            https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit ↗
-          </a>
-          <div id="sheetsLinkRow" class="muted" style="margin-top:4px;font-size:11.5px;">A Google Sheets spreadsheet will be created automatically on first Apps Script connection (or specify your own ID in <code>Code.gs</code>).</div>
+          <strong>Target Google Sheet (Channels Voting):</strong><br/>
+          <div id="sheetsLinkRow" style="margin-top:2px;font-size:11.5px;">
+            <a href="https://docs.google.com/spreadsheets/d/1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE/edit?gid=0#gid=0" target="_blank" rel="noopener">
+              https://docs.google.com/spreadsheets/d/1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE/edit ↗
+            </a>
+          </div>
+          <div style="margin-top:6px;">
+            <strong>Optional Google Slides deck:</strong>
+            <a id="slidesDeckLink" href="https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit" target="_blank" rel="noopener">
+              https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit ↗
+            </a>
+          </div>
         </div>
 
         <div>
@@ -555,7 +563,7 @@
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
-            <label class="field-lbl" for="cfgCurator" style="margin-top:0;">Curator name / ORCID</label>
+            <label class="field-lbl" for="cfgCurator" style="margin-top:0;">Curator / Voter name (optional)</label>
             <input id="cfgCurator" class="inp" style="width:100%;" placeholder="e.g. Karel Berka" />
           </div>
           <div>
@@ -571,13 +579,12 @@
         <div id="settingsTestOut" class="status-banner hidden"></div>
 
         <details style="border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;background:var(--bg);">
-          <summary style="cursor:pointer;font-weight:600;font-size:12px;">📖 Guide: 2-minute Google Apps Script webhook deployment (Code.gs)</summary>
+          <summary style="cursor:pointer;font-weight:600;font-size:12px;">📖 Guide: 2-minute Google Apps Script deployment directly from Channels Voting Sheet</summary>
           <ol style="margin:8px 0 4px 18px;padding:0;font-size:12px;line-height:1.6;">
-            <li>Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> under your Google account and click <strong>New project</strong>.</li>
-            <li>Copy the file <code>google_apps_script/Code.gs</code> from the repository (your Slides presentation ID is already prefilled) and paste it into <code>Code.gs</code>.</li>
-            <li>Click <strong>Deploy → New deployment → Web app</strong>, set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, and grant permissions for Slides &amp; Sheets.</li>
-            <li>Copy the generated Web App URL (<code>https://script.google.com/macros/s/.../exec</code>), paste it above, and click <strong>Test connection</strong>.</li>
-            <li><strong>No webhook?</strong> All reviews are saved locally in your browser; you can export them anytime with <strong>⬇ JSON</strong> or <strong>⬇ CSV</strong> and sync them via <code>sync_to_gslides.py</code>.</li>
+            <li>Open the <strong>Channels Voting</strong> Google Sheet above and click <strong>Extensions → Apps Script</strong>.</li>
+            <li>Paste the contents of <a href="https://github.com/KarelBerka/channel-voting/blob/main/google_apps_script/Code.gs" target="_blank" rel="noopener"><code>google_apps_script/Code.gs</code></a> into <code>Code.gs</code> (the Spreadsheet ID <code>1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE</code> is already prefilled) and save (<kbd>Ctrl+S</kbd>).</li>
+            <li>Click <strong>Deploy → New deployment → Web app</strong>, set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, and grant permissions.</li>
+            <li>Copy the generated Web App URL (<code>https://script.google.com/macros/s/.../exec</code>), paste it above, and click <strong>Test connection</strong>. You can also share the link with <code>?webhook=...</code> appended.</li>
           </ol>
         </details>
       </div>
@@ -597,9 +604,12 @@ const OPM_BASE = "https://opm-assets.storage.googleapis.com/pdb";
 const AF_API = "https://alphafold.ebi.ac.uk/api/prediction";
 const TMAF_BASE = "https://tmalphafold.ttk.hu/api/tmdet";
 const DEFAULT_SLIDES_URL = "https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit";
+const DEFAULT_SHEETS_URL = "https://docs.google.com/spreadsheets/d/1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE/edit?gid=0#gid=0";
+const DEFAULT_WEBHOOK_URL = "";
 
 const STORE_REVIEWS = "channelsdb_2dprots_curator_reviews_v1";
 const STORE_SETTINGS = "channelsdb_2dprots_curator_settings_v1";
+const STORE_VOTER_ID = "channelsdb_2dprots_curator_voter_id_v1";
 
 const PDB_GROUPS = [
   "CSATunnels_MOLE",
@@ -674,13 +684,15 @@ let molLastEntryId = "";
 let molRenderSeq = 0;
 
 let reviews = {};
+let communityTallies = {}; // record_key -> { votes_for, votes_uncertain, votes_against, total_votes, consensus, tunnel_name }
+let voterId = "";
 let settings = {
-  webhookUrl: "",
+  webhookUrl: DEFAULT_WEBHOOK_URL,
   curator: "",
   token: "",
   slidesUrl: DEFAULT_SLIDES_URL,
-  sheetsUrl: "",
-  autoSync: false,
+  sheetsUrl: DEFAULT_SHEETS_URL,
+  autoSync: true,
   theme: "dark",
 };
 
@@ -689,6 +701,31 @@ try {
   const savedCfg = JSON.parse(localStorage.getItem(STORE_SETTINGS) || "{}");
   settings = Object.assign(settings, savedCfg);
 } catch (_) {}
+if (!settings.sheetsUrl) settings.sheetsUrl = DEFAULT_SHEETS_URL;
+if (!settings.webhookUrl && DEFAULT_WEBHOOK_URL) settings.webhookUrl = DEFAULT_WEBHOOK_URL;
+
+// Allow sharing pre-connected voting links via ?webhook=https://script.google.com/macros/s/.../exec
+try {
+  const urlParamWh = new URLSearchParams(window.location.search).get("webhook");
+  if (urlParamWh && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(urlParamWh.trim())) {
+    settings.webhookUrl = urlParamWh.trim();
+    localStorage.setItem(STORE_SETTINGS, JSON.stringify(settings));
+  }
+} catch (_) {}
+
+try {
+  voterId = localStorage.getItem(STORE_VOTER_ID) || "";
+  if (!voterId) {
+    voterId = "v_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    localStorage.setItem(STORE_VOTER_ID, voterId);
+  }
+} catch (_) {
+  voterId = "v_" + Math.random().toString(36).slice(2, 10);
+}
+
+function getEffectiveVoterId() {
+  return (settings.curator || "").trim() || voterId;
+}
 
 function saveReviews() {
   try { localStorage.setItem(STORE_REVIEWS, JSON.stringify(reviews)); } catch (_) {}
@@ -2334,6 +2371,10 @@ function renderChannelList() {
     const syncMark = rev?.synced ? "☁" : (rev?.verdict ? "•" : "");
     const active = sel && sel.recordKey === ch.recordKey ? "active" : "";
     const lbl = rev?.tunnel_label || ch.existingName || `${ch.groupShort} #${ch.id}`;
+    const t = communityTallies[ch.recordKey];
+    const tallyLine = t && t.total_votes > 0
+      ? ` · <span style="color:#10b981;">✓${t.votes_for}</span>/<span style="color:#f59e0b;">?${t.votes_uncertain}</span>/<span style="color:#ef4444;">✕${t.votes_against}</span>`
+      : "";
     return `<button class="chan-btn ${active}" data-cidx="${idx}">
       <div class="chan-top">
         <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">
@@ -2346,7 +2387,7 @@ function renderChannelList() {
         </span>
       </div>
       <div class="mono muted" style="font-size:10.5px;">
-        ${ch.groupTag} #${escHtml(ch.id)} · L=${ch.feat.length_A}Å · minR=${ch.feat.min_radius_A}Å
+        ${ch.groupTag} #${escHtml(ch.id)} · L=${ch.feat.length_A}Å · minR=${ch.feat.min_radius_A}Å${tallyLine}
       </div>
     </button>`;
   }).join("");
@@ -2416,6 +2457,7 @@ function renderSelectedChannel() {
   // Populate curation form from saved review (or clean defaults)
   const rev = getReview(ch.recordKey);
   syncFormButtons(rev);
+  renderCommunityVotesBox(ch);
   document.getElementById("tunnelLabelInp").value = rev?.tunnel_label ?? ch.existingName ?? "";
   document.getElementById("tunnelDescInp").value = rev?.description ?? "";
 
@@ -2423,15 +2465,37 @@ function renderSelectedChannel() {
   if (rev?.synced) {
     statusBox.className = "status-banner status-ok";
     const links = [];
+    if (rev.sheet_row) links.push(`<a href="${escHtml(settings.sheetsUrl || DEFAULT_SHEETS_URL)}" target="_blank" rel="noopener">Sheets row #${rev.sheet_row} ↗</a>`);
     if (rev.slide_url) links.push(`<a href="${escHtml(rev.slide_url)}" target="_blank" rel="noopener">Open slide ↗</a>`);
-    if (rev.sheet_row) links.push(`Sheets row #${rev.sheet_row}`);
-    statusBox.innerHTML = `✓ Synced with Google${links.length ? " · " + links.join(" · ") : ""}`;
+    statusBox.innerHTML = `✓ Vote synced to Google Sheets${links.length ? " · " + links.join(" · ") : ""}`;
   } else if (rev?.verdict) {
     statusBox.className = "status-banner status-info";
-    statusBox.textContent = `Saved locally — click "☁ Save to GSlides + GSheets" to upload.`;
+    statusBox.textContent = `Saved locally — click "☁ Save vote to Google Sheets" to upload.`;
   } else {
     statusBox.className = "status-banner hidden";
   }
+}
+
+function renderCommunityVotesBox(ch) {
+  const box = document.getElementById("communityVotesBox");
+  if (!box) return;
+  if (!ch) { box.classList.add("hidden"); return; }
+  const t = communityTallies[ch.recordKey];
+  if (!t || !t.total_votes) {
+    if ((settings.webhookUrl || "").trim()) {
+      box.classList.remove("hidden");
+      box.innerHTML = `<span class="muted">Community votes: 0 votes yet for this tunnel.</span>`;
+    } else {
+      box.classList.add("hidden");
+    }
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML =
+    `<span class="muted">Community votes (${t.total_votes}):</span> ` +
+    `<strong style="color:#10b981;">✓ ${t.votes_for} for</strong> · ` +
+    `<strong style="color:#f59e0b;">? ${t.votes_uncertain} uncertain</strong> · ` +
+    `<strong style="color:#ef4444;">✕ ${t.votes_against} against</strong>`;
 }
 
 function syncFormButtons(rev) {
@@ -2461,8 +2525,9 @@ function buildRecordFromCurrent(overrides = {}) {
   const verdict = overrides.verdict !== undefined ? overrides.verdict : (prev.verdict || "");
   return {
     record_key: ch.recordKey,
+    voter_id: getEffectiveVoterId(),
     updated_at: new Date().toISOString(),
-    curator: settings.curator || "",
+    curator: settings.curator || getEffectiveVoterId(),
     source_db: currentEntry.src,
     entry_id: currentEntry.entryId,
     uniprot_id: currentEntry.uniprotId || "",
@@ -2551,29 +2616,56 @@ async function pushRecordToGoogle(rec, includeImage = true) {
     slide_url: r0.slide_url || reviews[rec.record_key]?.slide_url || "",
     sheet_row: r0.sheet_row ?? reviews[rec.record_key]?.sheet_row ?? null,
   };
+  if (r0.tally) {
+    communityTallies[rec.record_key] = r0.tally;
+  }
   if (data.slides_url) settings.slidesUrl = data.slides_url;
   if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
   saveReviews();
   saveSettings();
   updateGlobalCounters();
   renderChannelList();
+  renderCommunityVotesBox(getSelectedChannel());
   return data;
+}
+
+async function fetchCommunityTallies() {
+  const url = (settings.webhookUrl || "").trim();
+  if (!url) return;
+  try {
+    const qs = new URLSearchParams({ action: "tallies", token: settings.token || "" });
+    const resp = await fetch(`${url}?${qs.toString()}`);
+    const data = await resp.json();
+    if (data.ok && data.tallies) {
+      communityTallies = data.tallies;
+      if (data.spreadsheet_url) {
+        settings.sheetsUrl = data.spreadsheet_url;
+        saveSettings();
+      }
+      if (currentEntry) {
+        renderChannelList();
+        renderCommunityVotesBox(getSelectedChannel());
+      }
+    }
+  } catch (_) {}
 }
 
 async function handleSaveCurrentToGoogle() {
   const rec = upsertLocalReview({});
   if (!rec) return;
   const sb = document.getElementById("syncStatusBox");
+  const slidesOn = document.getElementById("tgtSlides").checked;
   sb.className = "status-banner status-info";
-  sb.innerHTML = `<span class="spinner"></span> Rendering 2DProts PNG and saving to Google Slides + Sheets...`;
+  sb.innerHTML = slidesOn
+    ? `<span class="spinner"></span> Rendering PNG and saving vote to Google Sheets + Slides...`
+    : `<span class="spinner"></span> Saving vote to Google Sheets...`;
   try {
     const data = await pushRecordToGoogle(rec, true);
     if (!data.ok) return;
     const saved = reviews[rec.record_key];
     const parts = [];
+    if (saved.sheet_row) parts.push(`<a href="${escHtml(settings.sheetsUrl || DEFAULT_SHEETS_URL)}" target="_blank" rel="noopener">Sheets row #${saved.sheet_row} ↗</a>`);
     if (saved.slide_url) parts.push(`<a href="${escHtml(saved.slide_url)}" target="_blank" rel="noopener">Open slide ↗</a>`);
-    if (saved.sheet_row && settings.sheetsUrl) parts.push(`<a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">Sheets row #${saved.sheet_row} ↗</a>`);
-    else if (saved.sheet_row) parts.push(`Sheets row #${saved.sheet_row}`);
     sb.className = "status-banner status-ok";
     sb.innerHTML = `✓ Saved! ${parts.join(" · ")}`;
     if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
@@ -2606,7 +2698,7 @@ async function handleSyncAllUnsynced() {
           slides: document.getElementById("tgtSlides").checked,
           sheets: document.getElementById("tgtSheets").checked,
         },
-        records: unsynced,
+        records: unsynced.map(r => ({ ...r, voter_id: r.voter_id || getEffectiveVoterId() })),
       }),
     });
     const data = await resp.json();
@@ -2617,11 +2709,12 @@ async function handleSyncAllUnsynced() {
         if (res.slide_url) reviews[res.record_key].slide_url = res.slide_url;
         if (res.sheet_row) reviews[res.record_key].sheet_row = res.sheet_row;
       }
+      if (res.tally) communityTallies[res.record_key] = res.tally;
     }
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
-    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList();
+    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderCommunityVotesBox(getSelectedChannel());
     if (!document.getElementById("logDrawer").classList.contains("hidden")) renderLogDrawer();
-    alert(`Successfully synced ${data.saved} records to Google Slides & Sheets.`);
+    alert(`Successfully synced ${data.saved} votes to Google Sheets.`);
   } catch (err) {
     alert("Batch sync error: " + err.message);
   } finally {
@@ -2637,9 +2730,12 @@ async function handlePullFromSheets() {
     const resp = await fetch(`${url}?${qs.toString()}`);
     const data = await resp.json();
     if (!data.ok) throw new Error(data.error || "Error reading from Sheets");
+    if (data.tallies) communityTallies = data.tallies;
+    const myVoter = getEffectiveVoterId();
     let count = 0;
     for (const r of (data.records || [])) {
       if (!r.record_key) continue;
+      if (r.voter_id && r.voter_id !== myVoter) continue;
       reviews[r.record_key] = {
         ...r,
         flags: typeof r.flags === "string" ? r.flags.split(";").filter(Boolean) : (r.flags || []),
@@ -2649,8 +2745,8 @@ async function handlePullFromSheets() {
       count++;
     }
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
-    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderLogDrawer();
-    alert(`Loaded ${count} records from Google Sheets.`);
+    saveReviews(); saveSettings(); updateGlobalCounters(); renderChannelList(); renderCommunityVotesBox(getSelectedChannel()); renderLogDrawer();
+    alert(`Loaded ${count} of your votes and ${Object.keys(communityTallies).length} tunnel tallies from Google Sheets.`);
   } catch (err) {
     alert("Error loading from Google Sheets: " + err.message);
   }
@@ -2903,10 +2999,9 @@ function openSettingsModal() {
   document.getElementById("cfgToken").value = settings.token || "";
   document.getElementById("slidesDeckLink").href = settings.slidesUrl || DEFAULT_SLIDES_URL;
   document.getElementById("slidesDeckLink").textContent = (settings.slidesUrl || DEFAULT_SLIDES_URL) + " ↗";
-  if (settings.sheetsUrl) {
-    document.getElementById("sheetsLinkRow").innerHTML =
-      `<strong>Connected Google Sheets spreadsheet:</strong> <a href="${escHtml(settings.sheetsUrl)}" target="_blank" rel="noopener">${escHtml(settings.sheetsUrl)} ↗</a>`;
-  }
+  const sUrl = settings.sheetsUrl || DEFAULT_SHEETS_URL;
+  document.getElementById("sheetsLinkRow").innerHTML =
+    `<a href="${escHtml(sUrl)}" target="_blank" rel="noopener">${escHtml(sUrl)} ↗</a>`;
   document.getElementById("settingsTestOut").className = "status-banner hidden";
   document.getElementById("settingsModal").classList.remove("hidden");
 }
@@ -3116,8 +3211,14 @@ document.getElementById("btnTestWebhook").addEventListener("click", async () => 
     if (data.slides_url) settings.slidesUrl = data.slides_url;
     if (data.spreadsheet_url) settings.sheetsUrl = data.spreadsheet_url;
     saveSettings();
+    const sUrl = data.spreadsheet_url || settings.sheetsUrl || DEFAULT_SHEETS_URL;
+    const sumCount = data.summary_rows ?? data.rows ?? 0;
+    const rawCount = data.raw_vote_rows ?? sumCount;
+    const links = [`<a href="${escHtml(sUrl)}" target="_blank" rel="noopener">Sheets (${sumCount} tunnels, ${rawCount} votes) ↗</a>`];
+    if (data.slides_url) links.push(`<a href="${escHtml(data.slides_url)}" target="_blank" rel="noopener">Slides ↗</a>`);
     out.className = "status-banner status-ok";
-    out.innerHTML = `✓ Connected! <a href="${escHtml(data.slides_url)}" target="_blank" rel="noopener">Slides ↗</a> · <a href="${escHtml(data.spreadsheet_url)}" target="_blank" rel="noopener">Sheets (${data.rows} rows) ↗</a>`;
+    out.innerHTML = `✓ Connected! ${links.join(" · ")}`;
+    fetchCommunityTallies();
   } catch (err) {
     out.className = "status-banner status-err";
     out.textContent = "Connection error: " + err.message;
@@ -3158,6 +3259,7 @@ applyTheme();
 document.getElementById("chkAutoSync").checked = Boolean(settings.autoSync);
 updateGlobalCounters();
 initCatalog();
+fetchCommunityTallies();
 loadChannelsDBEntry("pdb", "1j4n");
 </script>
 </body>

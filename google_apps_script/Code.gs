@@ -1,44 +1,68 @@
 /**
- * ChannelsDB 2DProts Curator — Google Apps Script Webhook (Slides + Sheets)
- * =========================================================================
+ * ChannelsDB 2DProts + Mol* Voting — Google Apps Script Webhook (Sheets + Slides)
+ * ================================================================================
  * Accepts POST requests (Content-Type: text/plain;charset=utf-8) from the
- * purely static ChannelsDB 2DProts Curator web app and saves each tunnel
- * curation record simultaneously to:
- *   1) Google Slides (visual slide with 2DProts/Mol* PNG, label, verdict,
- *      flags, physicochemical properties, and ChannelsDB link;
- *      repeated saves of the same tunnel update the original slide in place).
- *   2) Google Sheets (structured table, 1 row = 1 tunnel, for filtering
- *      and ML filter training; repeated saves update the existing row).
+ * ChannelsDB 2DProts + Mol* Curator web app and records multi-user tunnel votes
+ * into the "Channels Voting" Google Sheets workbook:
+ *   1) "Votes_Summary" sheet (1 row = 1 unique tunnel):
+ *      source, protein_id, channel_group, channel_id, tunnel_name,
+ *      votes_for, votes_uncertain, votes_against, total_votes, consensus, pct_for, ...
+ *      Uses live COUNTIFS formulas backed by "Raw_Votes".
+ *   2) "Raw_Votes" sheet (1 row = 1 vote per voter_id + tunnel):
+ *      Changing a vote by the same user updates their existing row in place;
+ *      votes from different users accumulate cleanly.
+ *   3) Google Slides (optional, only when targets.slides === true).
  *
- * Quick deployment (~2 minutes):
- *   1. Open https://script.google.com -> "New project".
+ * Deployment from your Google Sheet ("Channels Voting"):
+ *   1. Open Extensions -> Apps Script in your Google Sheet.
  *   2. Paste this entire file into Code.gs and save (Ctrl+S).
- *   3. (Optional) set SECRET_TOKEN to protect write access.
- *   4. Click "Deploy" -> "New deployment" -> type "Web app":
- *        - Execute as: Me (your Google account)
+ *   3. (Optional) Run `setupSheets` once to pre-initialize headers, or let the first vote create them.
+ *   4. Click Deploy -> New deployment -> Web app:
+ *        - Execute as: Me
  *        - Who has access: Anyone
- *   5. Authorize permissions for Google Slides and Google Sheets.
- *   6. Copy the resulting URL (ending in /exec) and paste it into the
- *      ChannelsDB Curator app under "Google Slides & Sheets" settings.
+ *   5. Authorize permissions and copy the Web App URL ending in `/exec`.
  */
 
 const CONFIG = {
-  // Preconfigured presentation created via Antigravity (keep or replace with your own ID):
+  // Target "Channels Voting" Google Spreadsheet:
+  SPREADSHEET_ID: "1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE",
+
+  // Tab names inside the spreadsheet:
+  SUMMARY_SHEET_NAME: "Votes_Summary",
+  RAW_SHEET_NAME: "Raw_Votes",
+
+  // Optional Google Slides presentation ID (used only when targets.slides === true):
   SLIDES_ID: "19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA",
 
-  // Leave empty "" to automatically create a new spreadsheet in Google Drive on first save,
-  // or paste the ID of your existing Google Sheets spreadsheet:
-  SPREADSHEET_ID: "",
-
-  // Sheet tab name in Google Sheets:
-  SHEET_NAME: "ChannelsDB_Curation",
-
-  // Optional secret token (must match the "Optional Webhook token" field in the app; "" = disabled):
+  // Optional secret token (must match "Optional Webhook token" in app settings; "" = disabled):
   SECRET_TOKEN: "",
 };
 
-const SHEET_HEADERS = [
+const SUMMARY_HEADERS = [
+  "source",
+  "protein_id",
+  "channel_group",
+  "channel_id",
+  "tunnel_name",
+  "votes_for",
+  "votes_uncertain",
+  "votes_against",
+  "total_votes",
+  "consensus",
+  "pct_for",
+  "flags_summary",
+  "latest_comment",
+  "length_A",
+  "min_radius_A",
+  "channelsdb_url",
+  "last_updated",
   "record_key",
+];
+
+const RAW_VOTE_HEADERS = [
+  "vote_key",
+  "record_key",
+  "voter_id",
   "updated_at",
   "curator",
   "source_db",
@@ -85,6 +109,30 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function colLetter_(colIndex1Based) {
+  let n = colIndex1Based;
+  let out = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    out = String.fromCharCode(65 + rem) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
+}
+
+function styleHeaderRow_(sheet, headers, freezeCols) {
+  if (sheet.getLastRow() > 0) return;
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  const hdr = sheet.getRange(1, 1, 1, headers.length);
+  hdr.setFontWeight("bold");
+  hdr.setBackground("#0F172A");
+  hdr.setFontColor("#F8FAFC");
+  sheet.setFrozenRows(1);
+  if (freezeCols > 0) {
+    sheet.setFrozenColumns(freezeCols);
+  }
+}
+
 function getOrCreateSpreadsheet_() {
   const props = PropertiesService.getScriptProperties();
   let ssId = (CONFIG.SPREADSHEET_ID || "").trim() || props.getProperty("AUTO_SPREADSHEET_ID") || "";
@@ -97,32 +145,52 @@ function getOrCreateSpreadsheet_() {
     }
   }
   if (!ss) {
-    ss = SpreadsheetApp.create("ChannelsDB 2DProts — Tunnel Curation Table");
+    ss = SpreadsheetApp.create("Channels Voting");
     ssId = ss.getId();
     props.setProperty("AUTO_SPREADSHEET_ID", ssId);
   }
 
-  let sheet = ss.getSheetByName(CONFIG.SHEET_NAME);
-  if (!sheet) {
+  // 1) Summary sheet ("Votes_Summary"): reuse empty first tab regardless of locale name (Sheet1 / List 1 / etc.)
+  let summarySheet = ss.getSheetByName(CONFIG.SUMMARY_SHEET_NAME);
+  if (!summarySheet) {
     const first = ss.getSheets()[0];
-    if (first && first.getLastRow() === 0 && first.getName() === "Sheet1") {
-      first.setName(CONFIG.SHEET_NAME);
-      sheet = first;
+    if (first && first.getLastRow() === 0) {
+      first.setName(CONFIG.SUMMARY_SHEET_NAME);
+      summarySheet = first;
     } else {
-      sheet = ss.insertSheet(CONFIG.SHEET_NAME);
+      summarySheet = ss.insertSheet(CONFIG.SUMMARY_SHEET_NAME, 0);
     }
   }
-
-  if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, SHEET_HEADERS.length).setValues([SHEET_HEADERS]);
-    const hdr = sheet.getRange(1, 1, 1, SHEET_HEADERS.length);
-    hdr.setFontWeight("bold");
-    hdr.setBackground("#0F172A");
-    hdr.setFontColor("#F8FAFC");
-    sheet.setFrozenRows(1);
-    sheet.setFrozenColumns(5);
+  if (summarySheet.getLastRow() === 0) {
+    styleHeaderRow_(summarySheet, SUMMARY_HEADERS, 5);
+    const forCol = SUMMARY_HEADERS.indexOf("votes_for") + 1;
+    const uncCol = SUMMARY_HEADERS.indexOf("votes_uncertain") + 1;
+    const agCol = SUMMARY_HEADERS.indexOf("votes_against") + 1;
+    summarySheet.getRange(1, forCol).setBackground("#059669").setFontColor("#FFFFFF");
+    summarySheet.getRange(1, uncCol).setBackground("#D97706").setFontColor("#FFFFFF");
+    summarySheet.getRange(1, agCol).setBackground("#DC2626").setFontColor("#FFFFFF");
   }
-  return { ss, sheet, url: ss.getUrl(), id: ssId };
+
+  // 2) Raw individual votes sheet ("Raw_Votes")
+  let rawSheet = ss.getSheetByName(CONFIG.RAW_SHEET_NAME);
+  if (!rawSheet) {
+    rawSheet = ss.insertSheet(CONFIG.RAW_SHEET_NAME);
+  }
+  if (rawSheet.getLastRow() === 0) {
+    styleHeaderRow_(rawSheet, RAW_VOTE_HEADERS, 3);
+  }
+
+  return { ss, summarySheet, rawSheet, url: ss.getUrl(), id: ssId };
+}
+
+/**
+ * Optional manual helper you can run once from the Apps Script editor
+ * to pre-create and format Votes_Summary and Raw_Votes headers.
+ */
+function setupSheets() {
+  const info = getOrCreateSpreadsheet_();
+  Logger.log("Initialized spreadsheet: " + info.url);
+  return info.url;
 }
 
 function getOrCreatePresentation_() {
@@ -172,7 +240,6 @@ function upsertSlide_(pres, payload) {
 
   const updatedExisting = Boolean(targetSlide);
   if (targetSlide) {
-    // Remove elements only on this existing curation slide and redraw current data
     const elems = targetSlide.getPageElements();
     for (let i = 0; i < elems.length; i++) {
       elems[i].remove();
@@ -184,7 +251,6 @@ function upsertSlide_(pres, payload) {
   const vm = verdictMeta_(payload.verdict);
   targetSlide.getBackground().setSolidFill("#F8FAFC");
 
-  // Top header bar (720 x 405 pt is standard 16:9 slide)
   const topBar = targetSlide.insertShape(SlidesApp.ShapeType.RECTANGLE, 0, 0, 720, 48);
   topBar.getFill().setSolidFill("#0F172A");
   topBar.getBorder().setTransparent();
@@ -193,7 +259,6 @@ function upsertSlide_(pres, payload) {
   accentLine.getFill().setSolidFill(vm.bg);
   accentLine.getBorder().setTransparent();
 
-  // Header title
   const headerTitle =
     String(payload.entry_id || "").toUpperCase() +
     (payload.gene ? " (" + payload.gene + ")" : "") +
@@ -205,7 +270,6 @@ function upsertSlide_(pres, payload) {
   const subBox = targetSlide.insertTextBox(subTitle, 18, 27, 515, 16);
   subBox.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8.5).setForegroundColor("#CBD5E1");
 
-  // Verdict badge (top right)
   const badge = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 542, 10, 162, 28);
   badge.getFill().setSolidFill(vm.bg);
   badge.getBorder().setTransparent();
@@ -214,7 +278,6 @@ function upsertSlide_(pres, payload) {
   badge.getText().getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER);
   badge.getText().getTextStyle().setFontFamily("Roboto").setFontSize(10).setBold(true).setForegroundColor(vm.fg);
 
-  // Left panel: 2DProts / Mol* PNG image (rendered from <svg>/<canvas> in browser)
   const imgFrame = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 16, 62, 422, 286);
   imgFrame.getFill().setSolidFill("#FFFFFF");
   imgFrame.getBorder().getLineFill().setSolidFill("#CBD5E1");
@@ -231,7 +294,6 @@ function upsertSlide_(pres, payload) {
     }
   }
 
-  // Top-right panel: Curation tunnel label & flags
   const descCard = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 450, 62, 254, 174);
   descCard.getFill().setSolidFill("#FFFFFF");
   descCard.getBorder().getLineFill().setSolidFill("#CBD5E1");
@@ -253,7 +315,6 @@ function upsertSlide_(pres, payload) {
   const flBox = targetSlide.insertTextBox(flagsLine, 460, 186, 234, 44);
   flBox.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8.5).setBold(true).setForegroundColor("#475569");
 
-  // Bottom-right panel: Geometry & physicochemical properties
   const propCard = targetSlide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, 450, 244, 254, 104);
   propCard.getFill().setSolidFill("#F1F5F9");
   propCard.getBorder().getLineFill().setSolidFill("#CBD5E1");
@@ -272,7 +333,6 @@ function upsertSlide_(pres, payload) {
   const pBox = targetSlide.insertTextBox(propLines, 460, 266, 234, 78);
   pBox.getText().getTextStyle().setFontFamily("Roboto Mono").setFontSize(7.5).setForegroundColor("#1E293B");
 
-  // Footer with ChannelsDB 2.0 link and curator name
   const footerLeft = targetSlide.insertTextBox(
     "ChannelsDB 2.0: " + (payload.channelsdb_url || ""),
     16, 360, 440, 24
@@ -289,7 +349,6 @@ function upsertSlide_(pres, payload) {
   footerRight.getText().getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.END);
   footerRight.getText().getTextStyle().setFontFamily("Roboto").setFontSize(8).setForegroundColor("#64748B");
 
-  // Speaker notes (also serves as machine-readable key for update-in-place)
   const speakerNotes = [
     keyMarker,
     "Entry: " + payload.entry_id + " (" + payload.source_db + ") | Channel: " + payload.channel_group + " #" + payload.channel_id,
@@ -308,13 +367,19 @@ function upsertSlide_(pres, payload) {
   };
 }
 
-function upsertSheetRow_(sheet, payload, slideUrl) {
+function upsertRawVote_(rawSheet, payload, slideUrl) {
+  const voterId = String(payload.voter_id || payload.curator || "anonymous").trim() || "anonymous";
+  const recordKey = String(payload.record_key || "").trim();
+  const voteKey = recordKey + "|" + voterId;
   const flagsStr = Array.isArray(payload.flags) ? payload.flags.join(";") : String(payload.flags || "");
   const verdictToNum = { true_tunnel: 1, artifact: 0, uncertain: -1 };
+
   const rowObj = {
-    record_key: payload.record_key || "",
+    vote_key: voteKey,
+    record_key: recordKey,
+    voter_id: voterId,
     updated_at: payload.updated_at || new Date().toISOString(),
-    curator: payload.curator || "",
+    curator: payload.curator || voterId,
     source_db: payload.source_db || "",
     entry_id: payload.entry_id || "",
     uniprot_id: payload.uniprot_id || "",
@@ -352,15 +417,15 @@ function upsertSheetRow_(sheet, payload, slideUrl) {
     channelsdb_url: payload.channelsdb_url || "",
     slide_url: slideUrl || "",
   };
-  const rowVals = SHEET_HEADERS.map(function (h) { return rowObj[h]; });
+  const rowVals = RAW_VOTE_HEADERS.map(function (h) { return rowObj[h]; });
 
-  // Find existing row by record_key in column A
-  const lastRow = sheet.getLastRow();
+  // Match existing row by vote_key in column A
+  const lastRow = rawSheet.getLastRow();
   let targetRow = -1;
   if (lastRow >= 2) {
-    const keys = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    const keys = rawSheet.getRange(2, 1, lastRow - 1, 1).getValues();
     for (let i = 0; i < keys.length; i++) {
-      if (String(keys[i][0]) === String(rowObj.record_key)) {
+      if (String(keys[i][0]) === voteKey) {
         targetRow = i + 2;
         break;
       }
@@ -370,12 +435,229 @@ function upsertSheetRow_(sheet, payload, slideUrl) {
     targetRow = lastRow + 1;
   }
 
-  const range = sheet.getRange(targetRow, 1, 1, SHEET_HEADERS.length);
-  range.setValues([rowVals]);
+  rawSheet.getRange(targetRow, 1, 1, RAW_VOTE_HEADERS.length).setValues([rowVals]);
   const vm = verdictMeta_(payload.verdict);
-  const verdictCol = SHEET_HEADERS.indexOf("verdict") + 1;
-  sheet.getRange(targetRow, verdictCol).setBackground(vm.bg).setFontColor(vm.fg).setFontWeight("bold");
-  return { row: targetRow };
+  const verdictCol = RAW_VOTE_HEADERS.indexOf("verdict") + 1;
+  rawSheet.getRange(targetRow, verdictCol).setBackground(vm.bg).setFontColor(vm.fg).setFontWeight("bold");
+  return { row: targetRow, vote_key: voteKey, voter_id: voterId };
+}
+
+function computeConsensus_(votesFor, votesUncertain, votesAgainst) {
+  const total = votesFor + votesUncertain + votesAgainst;
+  if (total === 0) return "";
+  if (votesFor > votesUncertain && votesFor > votesAgainst) return "for";
+  if (votesAgainst > votesFor && votesAgainst > votesUncertain) return "against";
+  if (votesUncertain > votesFor && votesUncertain > votesAgainst) return "uncertain";
+  return "tie";
+}
+
+function recomputeAndUpsertSummary_(summarySheet, rawSheet, payload) {
+  const recordKey = String(payload.record_key || "").trim();
+  const idxRawKey = RAW_VOTE_HEADERS.indexOf("record_key");
+  const idxRawUpdated = RAW_VOTE_HEADERS.indexOf("updated_at");
+  const idxRawVerdict = RAW_VOTE_HEADERS.indexOf("verdict");
+  const idxRawLabel = RAW_VOTE_HEADERS.indexOf("tunnel_label");
+  const idxRawExName = RAW_VOTE_HEADERS.indexOf("existing_cdb_name");
+  const idxRawDesc = RAW_VOTE_HEADERS.indexOf("description");
+  const idxRawFlags = RAW_VOTE_HEADERS.indexOf("flags");
+
+  let votesFor = 0;
+  let votesUncertain = 0;
+  let votesAgainst = 0;
+  let latestLabel = "";
+  let latestLabelTime = "";
+  let latestComment = "";
+  let latestCommentTime = "";
+  let fallbackExName = String(payload.existing_cdb_name || "");
+  const flagCounts = {};
+
+  const rawLastRow = rawSheet.getLastRow();
+  if (rawLastRow >= 2) {
+    const rawVals = rawSheet.getRange(2, 1, rawLastRow - 1, RAW_VOTE_HEADERS.length).getValues();
+    for (let i = 0; i < rawVals.length; i++) {
+      const r = rawVals[i];
+      if (String(r[idxRawKey]) !== recordKey) continue;
+      const v = String(r[idxRawVerdict] || "");
+      if (v === "true_tunnel") votesFor++;
+      else if (v === "uncertain") votesUncertain++;
+      else if (v === "artifact") votesAgainst++;
+
+      const ts = String(r[idxRawUpdated] || "");
+      const lbl = String(r[idxRawLabel] || "").trim();
+      if (lbl && (!latestLabel || ts >= latestLabelTime)) {
+        latestLabel = lbl;
+        latestLabelTime = ts;
+      }
+      const exn = String(r[idxRawExName] || "").trim();
+      if (exn && !fallbackExName) fallbackExName = exn;
+
+      const desc = String(r[idxRawDesc] || "").trim();
+      if (desc && (!latestComment || ts >= latestCommentTime)) {
+        latestComment = desc;
+        latestCommentTime = ts;
+      }
+
+      const fStr = String(r[idxRawFlags] || "").trim();
+      if (fStr) {
+        const parts = fStr.split(";");
+        for (let k = 0; k < parts.length; k++) {
+          const fl = parts[k].trim();
+          if (fl) flagCounts[fl] = (flagCounts[fl] || 0) + 1;
+        }
+      }
+    }
+  }
+
+  const totalVotes = votesFor + votesUncertain + votesAgainst;
+  const consensus = computeConsensus_(votesFor, votesUncertain, votesAgainst);
+  const tunnelName =
+    latestLabel ||
+    fallbackExName ||
+    ((payload.channel_group || "") + " #" + (payload.channel_id || ""));
+
+  const flagsSummary = Object.keys(flagCounts)
+    .sort(function (a, b) { return flagCounts[b] - flagCounts[a]; })
+    .map(function (f) { return f + " (" + flagCounts[f] + ")"; })
+    .join(", ");
+
+  // Locate existing row in Votes_Summary by record_key column
+  const summaryKeyColIdx = SUMMARY_HEADERS.indexOf("record_key") + 1;
+  const sumLastRow = summarySheet.getLastRow();
+  let targetRow = -1;
+  if (sumLastRow >= 2) {
+    const keys = summarySheet.getRange(2, summaryKeyColIdx, sumLastRow - 1, 1).getValues();
+    for (let i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]) === recordKey) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+  if (targetRow === -1) {
+    targetRow = sumLastRow + 1;
+  }
+
+  const rawSheetEsc = "'" + CONFIG.RAW_SHEET_NAME.replace(/'/g, "''") + "'";
+  const rawKeyColLtr = colLetter_(RAW_VOTE_HEADERS.indexOf("record_key") + 1);
+  const rawVerdictColLtr = colLetter_(RAW_VOTE_HEADERS.indexOf("verdict") + 1);
+  const sumKeyColLtr = colLetter_(summaryKeyColIdx);
+  const forColLtr = colLetter_(SUMMARY_HEADERS.indexOf("votes_for") + 1);
+  const uncColLtr = colLetter_(SUMMARY_HEADERS.indexOf("votes_uncertain") + 1);
+  const agColLtr = colLetter_(SUMMARY_HEADERS.indexOf("votes_against") + 1);
+  const totColLtr = colLetter_(SUMMARY_HEADERS.indexOf("total_votes") + 1);
+
+  const rNum = targetRow;
+  const keyRef = "$" + sumKeyColLtr + rNum;
+  const rawKeyRange = rawSheetEsc + "!$" + rawKeyColLtr + "$2:$" + rawKeyColLtr;
+  const rawVerdictRange = rawSheetEsc + "!$" + rawVerdictColLtr + "$2:$" + rawVerdictColLtr;
+
+  const forRef = forColLtr + rNum;
+  const uncRef = uncColLtr + rNum;
+  const agRef = agColLtr + rNum;
+  const totRef = totColLtr + rNum;
+
+  const fFor = "=COUNTIFS(" + rawKeyRange + "," + keyRef + "," + rawVerdictRange + ",\"true_tunnel\")";
+  const fUnc = "=COUNTIFS(" + rawKeyRange + "," + keyRef + "," + rawVerdictRange + ",\"uncertain\")";
+  const fAg = "=COUNTIFS(" + rawKeyRange + "," + keyRef + "," + rawVerdictRange + ",\"artifact\")";
+  const fTot = "=SUM(" + forRef + ":" + agRef + ")";
+  const fCons =
+    "=IF(" + totRef + "=0,\"\",IF(AND(" + forRef + ">" + uncRef + "," + forRef + ">" + agRef + "),\"for\"," +
+    "IF(AND(" + agRef + ">" + forRef + "," + agRef + ">" + uncRef + "),\"against\"," +
+    "IF(AND(" + uncRef + ">" + forRef + "," + uncRef + ">" + agRef + "),\"uncertain\",\"tie\"))))";
+  const fPct = "=IF(" + totRef + ">0," + forRef + "/" + totRef + ",0)";
+
+  const rowObj = {
+    source: payload.source_db || "",
+    protein_id: String(payload.entry_id || "").toUpperCase(),
+    channel_group: payload.channel_group || "",
+    channel_id: payload.channel_id || "",
+    tunnel_name: tunnelName,
+    votes_for: fFor,
+    votes_uncertain: fUnc,
+    votes_against: fAg,
+    total_votes: fTot,
+    consensus: fCons,
+    pct_for: fPct,
+    flags_summary: flagsSummary,
+    latest_comment: latestComment,
+    length_A: payload.length_A ?? "",
+    min_radius_A: payload.min_radius_A ?? "",
+    channelsdb_url: payload.channelsdb_url || "",
+    last_updated: payload.updated_at || new Date().toISOString(),
+    record_key: recordKey,
+  };
+  const rowVals = SUMMARY_HEADERS.map(function (h) { return rowObj[h]; });
+
+  summarySheet.getRange(targetRow, 1, 1, SUMMARY_HEADERS.length).setValues([rowVals]);
+  const pctCol = SUMMARY_HEADERS.indexOf("pct_for") + 1;
+  summarySheet.getRange(targetRow, pctCol).setNumberFormat("0.0%");
+
+  const forCol = SUMMARY_HEADERS.indexOf("votes_for") + 1;
+  const uncCol = SUMMARY_HEADERS.indexOf("votes_uncertain") + 1;
+  const agCol = SUMMARY_HEADERS.indexOf("votes_against") + 1;
+  summarySheet.getRange(targetRow, forCol).setBackground("#ECFDF5").setFontWeight("bold");
+  summarySheet.getRange(targetRow, uncCol).setBackground("#FFFBEB").setFontWeight("bold");
+  summarySheet.getRange(targetRow, agCol).setBackground("#FEF2F2").setFontWeight("bold");
+
+  return {
+    row: targetRow,
+    votes_for: votesFor,
+    votes_uncertain: votesUncertain,
+    votes_against: votesAgainst,
+    total_votes: totalVotes,
+    consensus: consensus,
+    tunnel_name: tunnelName,
+  };
+}
+
+function getAllTallies_(rawSheet) {
+  const tallies = {};
+  const lastRow = rawSheet.getLastRow();
+  if (lastRow < 2) return tallies;
+
+  const idxKey = RAW_VOTE_HEADERS.indexOf("record_key");
+  const idxVerdict = RAW_VOTE_HEADERS.indexOf("verdict");
+  const idxLabel = RAW_VOTE_HEADERS.indexOf("tunnel_label");
+  const idxUpdated = RAW_VOTE_HEADERS.indexOf("updated_at");
+
+  const vals = rawSheet.getRange(2, 1, lastRow - 1, RAW_VOTE_HEADERS.length).getValues();
+  for (let i = 0; i < vals.length; i++) {
+    const r = vals[i];
+    const key = String(r[idxKey] || "").trim();
+    if (!key) continue;
+    if (!tallies[key]) {
+      tallies[key] = {
+        votes_for: 0,
+        votes_uncertain: 0,
+        votes_against: 0,
+        total_votes: 0,
+        consensus: "",
+        tunnel_name: "",
+        _ts: "",
+      };
+    }
+    const t = tallies[key];
+    const v = String(r[idxVerdict] || "");
+    if (v === "true_tunnel") t.votes_for++;
+    else if (v === "uncertain") t.votes_uncertain++;
+    else if (v === "artifact") t.votes_against++;
+
+    const ts = String(r[idxUpdated] || "");
+    const lbl = String(r[idxLabel] || "").trim();
+    if (lbl && (!t.tunnel_name || ts >= t._ts)) {
+      t.tunnel_name = lbl;
+      t._ts = ts;
+    }
+  }
+
+  const keys = Object.keys(tallies);
+  for (let i = 0; i < keys.length; i++) {
+    const t = tallies[keys[i]];
+    t.total_votes = t.votes_for + t.votes_uncertain + t.votes_against;
+    t.consensus = computeConsensus_(t.votes_for, t.votes_uncertain, t.votes_against);
+    delete t._ts;
+  }
+  return tallies;
 }
 
 function doGet(e) {
@@ -385,40 +667,61 @@ function doGet(e) {
       return jsonOut_({ ok: false, error: "Invalid webhook token" });
     }
     const action = params.action || "status";
-    const presInfo = getOrCreatePresentation_();
     const ssInfo = getOrCreateSpreadsheet_();
 
+    if (action === "tallies") {
+      const tallies = getAllTallies_(ssInfo.rawSheet);
+      return jsonOut_({
+        ok: true,
+        spreadsheet_url: ssInfo.url,
+        tallies: tallies,
+      });
+    }
+
+    let presInfo = null;
+    try {
+      presInfo = getOrCreatePresentation_();
+    } catch (slideErr) {
+      presInfo = null;
+    }
+
     if (action === "list") {
-      const sheet = ssInfo.sheet;
-      const lastRow = sheet.getLastRow();
+      const rawSheet = ssInfo.rawSheet;
+      const lastRow = rawSheet.getLastRow();
       const records = [];
       if (lastRow >= 2) {
-        const vals = sheet.getRange(2, 1, lastRow - 1, SHEET_HEADERS.length).getValues();
+        const vals = rawSheet.getRange(2, 1, lastRow - 1, RAW_VOTE_HEADERS.length).getValues();
         for (let i = 0; i < vals.length; i++) {
           const obj = {};
-          for (let j = 0; j < SHEET_HEADERS.length; j++) {
-            obj[SHEET_HEADERS[j]] = vals[i][j];
+          for (let j = 0; j < RAW_VOTE_HEADERS.length; j++) {
+            obj[RAW_VOTE_HEADERS[j]] = vals[i][j];
           }
           if (obj.record_key) records.push(obj);
         }
       }
+      const tallies = getAllTallies_(rawSheet);
       return jsonOut_({
         ok: true,
-        slides_url: presInfo.url,
+        slides_url: presInfo ? presInfo.url : "",
         spreadsheet_url: ssInfo.url,
         count: records.length,
         records: records,
+        tallies: tallies,
       });
     }
 
+    const summaryRows = Math.max(0, ssInfo.summarySheet.getLastRow() - 1);
+    const rawVoteRows = Math.max(0, ssInfo.rawSheet.getLastRow() - 1);
     return jsonOut_({
       ok: true,
-      service: "ChannelsDB 2DProts Curator Webhook",
-      slides_id: presInfo.id,
-      slides_url: presInfo.url,
+      service: "ChannelsDB 2DProts Voting Webhook",
+      slides_id: presInfo ? presInfo.id : "",
+      slides_url: presInfo ? presInfo.url : "",
       spreadsheet_id: ssInfo.id,
       spreadsheet_url: ssInfo.url,
-      rows: Math.max(0, ssInfo.sheet.getLastRow() - 1),
+      summary_rows: summaryRows,
+      raw_vote_rows: rawVoteRows,
+      rows: summaryRows,
     });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
@@ -435,28 +738,45 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: "Invalid webhook token" });
     }
 
-    const targets = body.targets || { slides: true, sheets: true };
+    const targets = body.targets || { slides: false, sheets: true };
     const items = Array.isArray(body.records) ? body.records : [body];
 
-    const presInfo = targets.slides !== false ? getOrCreatePresentation_() : null;
+    let presInfo = null;
+    if (targets.slides === true) {
+      presInfo = getOrCreatePresentation_();
+    }
     const ssInfo = targets.sheets !== false ? getOrCreateSpreadsheet_() : null;
 
     const results = [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (!item || !item.record_key) continue;
+
       let slideRes = { slide_url: "" };
       if (presInfo) {
         slideRes = upsertSlide_(presInfo.pres, item);
       }
-      let sheetRes = { row: null };
+
+      let rawRes = { row: null };
+      let sumRes = null;
       if (ssInfo) {
-        sheetRes = upsertSheetRow_(ssInfo.sheet, item, slideRes.slide_url);
+        rawRes = upsertRawVote_(ssInfo.rawSheet, item, slideRes.slide_url);
+        sumRes = recomputeAndUpsertSummary_(ssInfo.summarySheet, ssInfo.rawSheet, item);
       }
+
       results.push({
         record_key: item.record_key,
         slide_url: slideRes.slide_url,
-        sheet_row: sheetRes.row,
+        sheet_row: sumRes ? sumRes.row : null,
+        raw_row: rawRes.row,
+        tally: sumRes ? {
+          votes_for: sumRes.votes_for,
+          votes_uncertain: sumRes.votes_uncertain,
+          votes_against: sumRes.votes_against,
+          total_votes: sumRes.total_votes,
+          consensus: sumRes.consensus,
+          tunnel_name: sumRes.tunnel_name,
+        } : null,
       });
     }
 

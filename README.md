@@ -1,34 +1,32 @@
-# ChannelsDB 2DProts + Mol* Curator
+# ChannelsDB 2DProts + Mol* Voting Curator
 
-**Live Web App (GitHub Pages):** https://karelberka.github.io/channel-voting/
+**Live Web App (GitHub Pages):** https://karelberka.github.io/channel-voting/  
+**Target Google Sheet (Channels Voting):** https://docs.google.com/spreadsheets/d/1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE/edit?gid=0#gid=0
 
-A purely static web application (no Python server, no build step) for visual curation of tunnels, pores, and artifacts across **all of ChannelsDB 2.0** (**85,344 structures** — 55,243 PDB + 30,101 AlphaFill) with live synchronization to **Google Slides** (one slide per tunnel with a 2DProts / Mol\* PNG image, label, and flags) and **Google Sheets** (a structured 39-column spreadsheet for filtering and ML training).
+A purely static web application (no Python server, no build step) for multi-user visual voting and curation of tunnels, pores, and artifacts across **all of ChannelsDB 2.0** (**85,344 structures** — 55,243 PDB + 30,101 AlphaFill) with live synchronization to **Google Sheets** (tunnel vote tallies + individual vote log) and optionally **Google Slides**.
 
 ## Files
-- [`index.html`](index.html) — the standalone static web application (open directly in Chrome/Edge or host on GitHub Pages).
-- [`google_apps_script/Code.gs`](google_apps_script/Code.gs) — Google Apps Script webhook that writes and updates records simultaneously in Google Slides and Google Sheets.
-- [`sync_to_gslides.py`](sync_to_gslides.py) — optional batch script to sync exported JSON/JSONL records via the Antigravity `gslides` plugin.
+- [`index.html`](index.html) — the standalone static web application (hosted on GitHub Pages or opened directly in Chrome/Edge).
+- [`google_apps_script/Code.gs`](google_apps_script/Code.gs) — Google Apps Script webhook bound to the **Channels Voting** Google Sheet (`1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE`), maintaining both `Votes_Summary` and `Raw_Votes` (and optionally updating Google Slides).
+- [`sync_to_gslides.py`](sync_to_gslides.py) — optional batch script to sync exported JSON/JSONL records to Google Slides via the Antigravity `gslides` plugin.
 
-## How It Works Across ChannelsDB 2.0
-1. **Live Catalog (`/api/content`):** Loads all 85,344 entries from `channelsdb2.biodata.ceitec.cz`, supports filtering by category (`ReviewedChannels`, `TransmembranePores`, `CSATunnels`, `CofactorTunnels`, `ProcognateTunnels`, `AlphaFill`), searching by PDB / UniProt ID, or generating random queues of 25 structures.
-2. **Synchronized 2DProts + 3D Mol\* Visualization in the Browser:**
-   - **2DProts (left pane):** For PDB structures, Cα coordinates from PDBe ModelServer + secondary structures from PDBe API, with 3D Kabsch alignment to **OPM** (`±z_half`) for membrane proteins or 3D PCA orientation for soluble proteins. For AlphaFill structures, AlphaFold mmCIF (pLDDT + `_struct_conf`) and TMDET transformations from **TmAlphaFold XML**.
-   - **3D Mol\* (right pane, toggle `2D + 3D | 2DProts | 3D Mol*`):** Interactive 3D structure viewer (cartoon + ligands/cofactors), smooth 3D tubular meshes for the selected and context tunnels in exact ChannelsDB coordinates, gold-highlighted lining residues, origin/bottleneck/exit markers, and translucent 3D membrane discs (EC/IC). Google Slides export supports 2DProts only, 3D Mol\* only, or a composite **2DProts + 3D Mol\*** image.
-3. **Curation & Flags:** For each tunnel, stores the verdict (`✓ True tunnel`, `? Uncertain`, `✕ Artifact`), tunnel label, detailed description, 7 biological flags, 7 artifact flags, and 19 geometric and physicochemical features.
+## Google Sheets Structure (`Channels Voting`)
+1. **`Votes_Summary`** (1 row = 1 unique tunnel `record_key`):
+   - `source` (`pdb` / `alphafill`), `protein_id`, `channel_group`, `channel_id`, `tunnel_name`
+   - `votes_for`, `votes_uncertain`, `votes_against`, `total_votes`, `consensus`, `pct_for` — computed with live `COUNTIFS` / `SUM` formulas backed by `Raw_Votes`
+   - `flags_summary`, `latest_comment`, `length_A`, `min_radius_A`, `channelsdb_url`, `last_updated`, `record_key`
+2. **`Raw_Votes`** (1 row = 1 vote per `voter_id` and tunnel `vote_key`):
+   - Each voter has a persistent anonymous browser ID (or their curator name if provided). Changing a vote updates that voter's existing row in place rather than double-counting, while votes from different users accumulate in `Votes_Summary`.
 
-## 2-Minute Setup for Google Slides & Google Sheets
-Preconfigured target Google Slides presentation:
-`https://docs.google.com/presentation/d/19K65Wr-mFFolgEY-wgXBVgtAiwtRtLboRYR7AevHKpA/edit`
-
-1. Open [script.google.com](https://script.google.com) and create a **New project**.
-2. Paste the entire contents of [`google_apps_script/Code.gs`](google_apps_script/Code.gs) (the presentation ID above is already prefilled; a Google Sheets spreadsheet is created automatically on first run, or you can set your own `SPREADSHEET_ID`).
+## 2-Minute Setup via Google Sheets (`Extensions → Apps Script`)
+1. Open the **Channels Voting** spreadsheet:  
+   `https://docs.google.com/spreadsheets/d/1f9pI9qDsGWbBLe2aUdv7vITprEfAkZsxuzgIv7TGXHE/edit?gid=0#gid=0`
+2. Click **Extensions → Apps Script**, paste the contents of [`google_apps_script/Code.gs`](google_apps_script/Code.gs) into `Code.gs`, and save (`Ctrl+S`).
 3. Click **Deploy → New deployment → Web app**:
    - *Execute as:* **Me**
    - *Who has access:* **Anyone**
-4. Grant permissions for Google Slides and Google Sheets and copy the generated Web App URL (ending in `/exec`).
-5. Open [`index.html`](index.html) (or https://karelberka.github.io/channel-voting/), click **⚙ Google Slides & Sheets**, paste the URL, and click **🔌 Test connection**.
-
-Saving the same tunnel (`record_key`) again does not create duplicate slides or rows — it **updates in place** the original slide (matched via `[CDB_KEY:...]` in speaker notes) and the corresponding row in Google Sheets.
+   Grant permissions for Google Sheets (and Google Slides if enabled), then copy the Web App URL ending in `/exec`.
+4. Open https://karelberka.github.io/channel-voting/, click **⚙ Google Slides & Sheets**, paste the `/exec` URL, and click **🔌 Test connection** (or open `https://karelberka.github.io/channel-voting/?webhook=YOUR_EXEC_URL`).
 
 ## GitHub Pages Publishing
 Because the application has no backend or build step, GitHub Pages serves `index.html` directly from the `main` branch (`/ (root)`):
