@@ -400,38 +400,55 @@
       </div>
       <div class="card-bd">
         <form id="jumpForm" class="search-row">
-          <input id="jumpInput" class="inp mono" placeholder="PDB (1tqn, 1j4n) or UniProt (P08684)" autocomplete="off" />
+          <input id="jumpInput" class="inp mono" placeholder="PDB (1tqn), UniProt (P08684, O43315) or tmaf:ID" autocomplete="off" />
           <button type="submit" class="btn btn-primary">Load</button>
         </form>
         <button id="btnRandomProtein" type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px;" title="Load a random protein from the selected category [N]">🎲 Random protein [N]</button>
 
-        <div class="preset-wrap" title="Quick example structures from ChannelsDB 2.0">
+        <div class="preset-wrap" title="Quick example structures from ChannelsDB 2.0 &amp; TmAlphaFold MOLE 2.5 pack">
           <button class="preset-chip" data-src="pdb" data-id="1tqn">1tqn (CYP3A4)</button>
           <button class="preset-chip" data-src="pdb" data-id="1j4n">1j4n (AQP1 TM)</button>
           <button class="preset-chip" data-src="pdb" data-id="1bl8">1bl8 (KcsA TM)</button>
           <button class="preset-chip" data-src="pdb" data-id="1rc2">1rc2 (GlpF TM)</button>
           <button class="preset-chip" data-src="pdb" data-id="1og5">1og5 (CYP2C9)</button>
           <button class="preset-chip" data-src="alphafill" data-id="P08684">AF:P08684</button>
+          <button class="preset-chip" data-src="tmalphafold" data-id="O43315" style="border-color:rgba(20,184,166,0.55);" title="TmAlphaFold MOLE 2.5: Novel human Aquaporin-9 open pore">TmAF:O43315 (AQP9)</button>
+          <button class="preset-chip" data-src="tmalphafold" data-id="Q9NP59" style="border-color:rgba(20,184,166,0.55);" title="TmAlphaFold MOLE 2.5: Novel human Ferroportin open pore">TmAF:Q9NP59 (SLC40A1)</button>
+          <button class="preset-chip" data-src="tmalphafold" data-id="Q9BQB6" style="border-color:rgba(20,184,166,0.55);" title="TmAlphaFold MOLE 2.5: Human VKORC1 lateral membrane-core tunnel">TmAF:Q9BQB6 (VKORC1)</button>
         </div>
 
-        <label class="field-lbl">Category across ChannelsDB 2.0</label>
+        <label class="field-lbl">Category across ChannelsDB 2.0 &amp; TmAlphaFold Pack</label>
         <select id="catFilter" class="sel" style="width:100%;">
-          <option value="all">All ChannelsDB (PDB + AlphaFill)</option>
-          <option value="all_pdb">All PDB entries (55,243)</option>
-          <option value="lit_e1_e3">📚 Lit. validated E1–E3 + residues</option>
-          <option value="lit_all">📚 Lit. validated E1–E5 + residues</option>
-          <option value="lit_human">📚 Human lit. validated + residues</option>
-          <option value="lit_visual">👁 Visual Audit + figure residues</option>
-          <option value="reviewed">ReviewedChannels (curated)</option>
-          <option value="tm_pores">TransmembranePores (TM pores)</option>
-          <option value="csa">CSATunnels (CSA active sites)</option>
-          <option value="cofactor">CofactorTunnels (cofactors)</option>
-          <option value="procognate">ProcognateTunnels (ligands)</option>
-          <option value="alphafill">AlphaFill (30,101 AF models)</option>
+          <optgroup label="ChannelsDB 2.0 (Live API)">
+            <option value="all">All ChannelsDB (PDB + AlphaFill)</option>
+            <option value="all_pdb">All PDB entries (55,243)</option>
+            <option value="lit_e1_e3">📚 Lit. validated E1–E3 + residues</option>
+            <option value="lit_all">📚 Lit. validated E1–E5 + residues</option>
+            <option value="lit_human">📚 Human lit. validated + residues</option>
+            <option value="lit_visual">👁 Visual Audit + figure residues</option>
+            <option value="reviewed">ReviewedChannels (curated)</option>
+            <option value="tm_pores">TransmembranePores (TM pores)</option>
+            <option value="csa">CSATunnels (CSA active sites)</option>
+            <option value="cofactor">CofactorTunnels (cofactors)</option>
+            <option value="procognate">ProcognateTunnels (ligands)</option>
+            <option value="alphafill">AlphaFill (30,101 AF models)</option>
+          </optgroup>
+          <optgroup label="TmAlphaFold MOLE 2.5 Pack (48 Proteomes)">
+            <option value="tmaf_human_open">🧬 TmAF: Human open pores (135)</option>
+            <option value="tmaf_human_pores">🧬 TmAF: Human all buried pores (721)</option>
+            <option value="tmaf_human_lateral">🧬 TmAF: Human lateral membrane tunnels (1,444)</option>
+            <option value="tmaf_human_all">🧬 TmAF: Human complete atlas (2,114)</option>
+            <option value="tmaf_nonhuman_clean">🌍 TmAF: Non-human open pores — non-7TM (4,686)</option>
+            <option value="tmaf_nonhuman_all">🌍 TmAF: Non-human all open pores (5,969)</option>
+            <option value="tmaf_bacteria_protist">🦠 TmAF: Bacteria, Archaea &amp; Protists (open pores)</option>
+            <option value="tmaf_plant_fungi">🌿 TmAF: Plants &amp; Fungi (open pores)</option>
+            <option value="tmaf_novel_pdbtm">✨ TmAF: Novel open pores (not in PDBTM)</option>
+            <option value="tmaf_all">🧬 TmAF: Entire pack (Human + 47 proteomes)</option>
+          </optgroup>
         </select>
 
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filter ID / gene / UniProt..." />
+          <input id="catSearch" class="inp mono" style="flex:1;min-width:0;" placeholder="Filter ID / gene / name / species..." />
           <button id="btnRandQueue" class="btn btn-sm" title="Pick 25 random structures from the selected category">🎲 Queue 25</button>
         </div>
 
@@ -768,6 +785,8 @@ const GROUP_META = {
   ProcognateTunnels_Caver:  { short: "Procognate (C)",   color: "#db2777", tag: "PRO" },
   AlphaFillTunnels_MOLE:    { short: "AlphaFill (MOLE)", color: "#eab308", tag: "AF"  },
   AlphaFillTunnels_Caver:   { short: "AlphaFill (Caver)",color: "#ca8a04", tag: "AF"  },
+  TmAlphaFoldPores_MOLE:    { short: "TmAF Pore (MOLE)", color: "#14b8a6", tag: "TMAF-P" },
+  TmAlphaFoldTunnels_MOLE:  { short: "TmAF Tunnel (MOLE)", color: "#06b6d4", tag: "TMAF-T" },
 };
 
 const BIO_FLAGS = [
@@ -855,9 +874,52 @@ async function ensureLitIndexes() {
   return litIndexPromise;
 }
 
+// TmAlphaFold MOLE 2.5 static sharded pack (Human complete atlas + 47 non-human proteomes)
+let tmafIndex = null;         // { version, n_shards, species, kingdoms, verdicts, counts, entries: { ACC: [...] } }
+let tmafIndexPromise = null;
+const tmafShardCache = new Map();
+
+function tmafShardId(acc) {
+  let h = 0;
+  const s = String(acc || "").toUpperCase();
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0x7fffffff;
+  const nShards = tmafIndex?.n_shards || 32;
+  return String(h % nShards).padStart(2, "0");
+}
+
+async function ensureTmafIndex() {
+  if (tmafIndex) return true;
+  if (tmafIndexPromise) return tmafIndexPromise;
+  tmafIndexPromise = (async () => {
+    try {
+      const idx = await fetchJsonSafe("data/tmaf_index.json");
+      if (idx && idx.entries) {
+        tmafIndex = idx;
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  })();
+  return tmafIndexPromise;
+}
+
+async function fetchTmafEntry(acc) {
+  const id = String(acc || "").trim().toUpperCase();
+  if (!id) return null;
+  await ensureTmafIndex();
+  const sid = tmafShardId(id);
+  if (!tmafShardCache.has(sid)) {
+    const data = await fetchJsonSafe(`data/tmaf_shards/${sid}.json`);
+    tmafShardCache.set(sid, data || {});
+  }
+  return tmafShardCache.get(sid)?.[id] || null;
+}
+
 function getLitIndexSummary(src, id) {
   if (!id) return null;
-  if (src === "alphafill") {
+  if (src === "alphafill" || src === "tmalphafold") {
     const up = litUniProtIndex?.[String(id).toUpperCase()];
     if (!up) return null;
     return { pdbId: up[0], tier: up[1], isHuman: up[2], nRes: up[3], hasFig: up[4], uniprot: String(id).toUpperCase(), gene: up[5], mapped: true };
@@ -1600,17 +1662,73 @@ function buildSseSegmentsFromAtoms(rawSegs, ca, transformFn, isMembrane, zHalf, 
 async function loadChannelsDBEntry(src, rawId) {
   hasRequestedEntry = true;
   const isAf = src === "alphafill";
-  const entryId = isAf ? rawId.trim().toUpperCase() : rawId.trim().toLowerCase();
+  const isTmaf = src === "tmalphafold";
+  const isAfLike = isAf || isTmaf;
+  const entryId = isAfLike ? rawId.trim().toUpperCase() : rawId.trim().toLowerCase();
   if (!entryId) return;
 
-  setLoading(true, `Loading ${entryId} from ChannelsDB 2.0 and structural databases...`);
+  setLoading(true, isTmaf
+    ? `Loading ${entryId} from TmAlphaFold MOLE 2.5 pack & AlphaFold DB...`
+    : `Loading ${entryId} from ChannelsDB 2.0 and structural databases...`);
   try {
-    const chUrl = isAf ? `${CDB_API}/channels/alphafill/${entryId}` : `${CDB_API}/channels/pdb/${entryId}`;
-    const anUrl = isAf ? `${CDB_API}/annotations/alphafill/${entryId}` : `${CDB_API}/annotations/pdb/${entryId}`;
+    let chData = null;
+    let anData = null;
+    let tmafEntry = null;
 
-    const [chData, anData] = await Promise.all([fetchJsonSafe(chUrl), fetchJsonSafe(anUrl)]);
-    if (!chData || !chData.Channels) {
-      throw new Error(`Entry ${entryId} was not found in ChannelsDB 2.0 (${src}).`);
+    if (isTmaf) {
+      tmafEntry = await fetchTmafEntry(entryId);
+      if (!tmafEntry) {
+        throw new Error(`Entry ${entryId} was not found in the local TmAlphaFold MOLE 2.5 pack.`);
+      }
+      const cGroups = {};
+      if (Array.isArray(tmafEntry.pores) && tmafEntry.pores.length) {
+        cGroups.TmAlphaFoldPores_MOLE = tmafEntry.pores.map((p, idx) => ({
+          Id: String(p.id ?? (idx + 1)),
+          Type: "Pore",
+          _inMembraneFrame: true,
+          _tmafKind: "pore",
+          _tmafMeta: p,
+          Profile: (p.p || []).map(pt => ({
+            X: pt[0], Y: pt[1], Z: pt[2], Radius: pt[3], FreeRadius: pt[4], Distance: pt[5],
+          })),
+          Layers: { ResidueFlow: (p.r || []).map(rn => `RES ${rn} A`) },
+          Properties: {
+            Hydropathy: p.hy ?? 0,
+            Hydrophobicity: 0,
+            Polarity: p.po ?? 0,
+            Charge: p.ch ?? 0,
+            Mutability: 0,
+          },
+        }));
+      }
+      if (Array.isArray(tmafEntry.tunnels) && tmafEntry.tunnels.length) {
+        cGroups.TmAlphaFoldTunnels_MOLE = tmafEntry.tunnels.map((t, idx) => ({
+          Id: String(t.id ?? (idx + 1)),
+          Type: "Tunnel",
+          _inMembraneFrame: true,
+          _tmafKind: "tunnel",
+          _tmafMeta: t,
+          Profile: (t.p || []).map(pt => ({
+            X: pt[0], Y: pt[1], Z: pt[2], Radius: pt[3], FreeRadius: pt[4], Distance: pt[5],
+          })),
+          Layers: { ResidueFlow: (t.r || []).map(rn => `RES ${rn} A`) },
+          Properties: {
+            Hydropathy: t.hy ?? 0,
+            Hydrophobicity: 0,
+            Polarity: 0,
+            Charge: t.ch ?? 0,
+            Mutability: 0,
+          },
+        }));
+      }
+      chData = { Channels: cGroups, Annotations: [] };
+    } else {
+      const chUrl = isAf ? `${CDB_API}/channels/alphafill/${entryId}` : `${CDB_API}/channels/pdb/${entryId}`;
+      const anUrl = isAf ? `${CDB_API}/annotations/alphafill/${entryId}` : `${CDB_API}/annotations/pdb/${entryId}`;
+      [chData, anData] = await Promise.all([fetchJsonSafe(chUrl), fetchJsonSafe(anUrl)]);
+      if (!chData || !chData.Channels) {
+        throw new Error(`Entry ${entryId} was not found in ChannelsDB 2.0 (${src}).`);
+      }
     }
 
     // Build existing channel annotations map
@@ -1622,21 +1740,22 @@ async function loadChannelsDBEntry(src, rawId) {
 
     let ca = { atoms: [], byLabel: new Map(), byAuth: new Map(), siftsUniprot: "" };
     let rawSegs = [];
-    let proteinTitle = entryAnn.Name || entryId;
-    let uniprotId = entryAnn.UniProtId || (isAf ? entryId : "");
-    let gene = "";
-    let organism = "";
+    let proteinTitle = (tmafEntry?.n) || entryAnn.Name || entryId;
+    let uniprotId = entryAnn.UniProtId || (isAfLike ? entryId : "");
+    let gene = tmafEntry?.g || "";
+    let organism = tmafEntry?.sp || "";
     let isMembrane = false;
     let zHalf = 15.0;
+    let plusZSide = tmafEntry?.pz || "";
     let membraneSource = "";
     let transformFn = null;
     let invTransformFn = null;
     let tmSpans = null;
-    let structureCifUrl = isAf
+    let structureCifUrl = isAfLike
       ? `https://alphafill.eu/v1/aff/${entryId}`
       : `https://www.ebi.ac.uk/pdbe/entry-files/download/${entryId}_updated.cif`;
 
-    if (!isAf) {
+    if (!isAfLike) {
       setLoading(true, `Fetching Cα coordinates, SSEs (PDBe) and membrane orientation (OPM) for ${entryId.toUpperCase()}...`);
       const [cifTxt, ssJson, sumJson, opmTxt] = await Promise.all([
         fetchTextSafe(`${PDBE_MS}/${entryId}/atoms?label_atom_id=CA&encoding=cif`),
@@ -1692,6 +1811,78 @@ async function loadChannelsDBEntry(src, rawId) {
           }
         }
       }
+    } else if (isTmaf) {
+      setLoading(true, `Fetching AlphaFold structure and aligning TMDET membrane for ${entryId}...`);
+      let cifTxt = null;
+      const directV6Url = `https://alphafold.ebi.ac.uk/files/AF-${entryId}-F1-model_v6.cif`;
+      cifTxt = await fetchTextSafe(directV6Url);
+      if (cifTxt) {
+        structureCifUrl = directV6Url;
+      } else {
+        const afApi = await fetchJsonSafe(`${AF_API}/${entryId}`);
+        const afMeta = Array.isArray(afApi) ? afApi[0] : null;
+        if (afMeta) {
+          if (!gene && afMeta.gene) gene = afMeta.gene;
+          if ((!proteinTitle || proteinTitle === entryId) && afMeta.uniprotDescription) proteinTitle = afMeta.uniprotDescription;
+          if (!organism && afMeta.organismScientificName) organism = afMeta.organismScientificName;
+          if (afMeta.cifUrl) {
+            cifTxt = await fetchTextSafe(afMeta.cifUrl);
+            if (cifTxt) structureCifUrl = afMeta.cifUrl;
+          }
+        }
+      }
+      if (!cifTxt) {
+        cifTxt = await fetchTextSafe(`https://alphafill.eu/v1/aff/${entryId}`);
+        structureCifUrl = cifTxt ? `https://alphafill.eu/v1/aff/${entryId}` : "";
+      }
+      if (cifTxt) {
+        ca = parseCifCA(cifTxt);
+        rawSegs = parseAfStructConf(cifTxt);
+      }
+
+      isMembrane = true;
+      zHalf = Number(tmafEntry.zh || 15.0);
+      tmSpans = Array.isArray(tmafEntry.tm)
+        ? tmafEntry.tm.map(s => ({ b: s[0], e: s[1], type: s[2] }))
+        : [];
+
+      // Align live AFDB v6/v4 coordinates -> exact TMDET .trpdb membrane frame via embedded TM-core anchors
+      const ancList = Array.isArray(tmafEntry.anc) ? tmafEntry.anc : [];
+      if (ancList.length >= 3 && ca.atoms.length >= 3) {
+        const srcPts = [], dstPts = [];
+        for (const a of ancList) {
+          const atom = ca.byAuth.get(`A:${a[0]}`) || ca.byLabel.get(`A:${a[0]}`);
+          if (atom) {
+            srcPts.push(atom.p);
+            dstPts.push([a[1], a[2], a[3]]);
+          }
+        }
+        if (srcPts.length >= 3) {
+          const kab = kabschAlign(srcPts, dstPts);
+          if (kab && kab.rmsd < 8.0) {
+            transformFn = kab.apply;
+            invTransformFn = kab.invApply;
+            membraneSource = `TmAlphaFold (${tmafEntry.ntm || tmSpans.length} TM · Kabsch ${kab.rmsd.toFixed(2)} Å)`;
+          }
+        }
+      }
+      // Fallback to live TmAlphaFold XML TMATRIX if anchors didn't match
+      if (!transformFn) {
+        const tmafXml = await fetchTextSafe(`${TMAF_BASE}/${entryId}.xml`);
+        if (tmafXml) {
+          const tm = parseTmAlphaFoldXml(tmafXml);
+          if (tm) {
+            zHalf = tm.zHalf;
+            if (!tmSpans.length) tmSpans = tm.tmSpans;
+            transformFn = tm.apply;
+            invTransformFn = tm.invApply;
+            membraneSource = `TmAlphaFold (${tmafEntry.ntm || tm.tmSpans.length} TM · XML)`;
+          }
+        }
+      }
+      if (!membraneSource) {
+        membraneSource = `TmAlphaFold (${tmafEntry.ntm || tmSpans.length} TM)`;
+      }
     } else {
       setLoading(true, `Fetching AlphaFold structure and TMDET membrane for ${entryId}...`);
       const [afApi, tmafXml] = await Promise.all([
@@ -1737,7 +1928,7 @@ async function loadChannelsDBEntry(src, rawId) {
     // Build transformed SSEs
     const sses = buildSseSegmentsFromAtoms(rawSegs, ca, transformFn, isMembrane, zHalf, tmSpans);
 
-    // Flatten all non-empty ChannelsDB groups
+    // Flatten all non-empty ChannelsDB / TmAlphaFold groups
     const channels = [];
     for (const [groupName, arr] of Object.entries(chData.Channels || {})) {
       if (!Array.isArray(arr) || !arr.length) continue;
@@ -1751,25 +1942,29 @@ async function loadChannelsDBEntry(src, rawId) {
         const step = prof.length > 85 ? Math.ceil(prof.length / 85) : 1;
         const pts = [];
         const rawPts = [];
-        for (let k = 0; k < prof.length; k += step) {
-          const pr = prof[k];
-          const tp = transformFn([pr.X, pr.Y, pr.Z]);
+        const inMem = Boolean(ch._inMembraneFrame);
+        const pushPt = (pr) => {
           const rad = Number(pr.Radius ?? 1);
           const dist = Number(pr.Distance ?? 0);
           const frad = Number(pr.FreeRadius ?? rad);
-          pts.push([tp[0], tp[1], tp[2], rad, dist, frad]);
-          rawPts.push([pr.X, pr.Y, pr.Z, rad, dist, frad]);
+          if (inMem) {
+            const rp = invTransformFn ? invTransformFn([pr.X, pr.Y, pr.Z]) : [pr.X, pr.Y, pr.Z];
+            pts.push([pr.X, pr.Y, pr.Z, rad, dist, frad]);
+            rawPts.push([rp[0], rp[1], rp[2], rad, dist, frad]);
+          } else {
+            const tp = transformFn([pr.X, pr.Y, pr.Z]);
+            pts.push([tp[0], tp[1], tp[2], rad, dist, frad]);
+            rawPts.push([pr.X, pr.Y, pr.Z, rad, dist, frad]);
+          }
+        };
+        for (let k = 0; k < prof.length; k += step) pushPt(prof[k]);
+        if ((prof.length - 1) % step !== 0) pushPt(prof[prof.length - 1]);
+        const metrics = computeChannelMetrics(ch, pts, sses, ca.byAuth, isMembrane, zHalf, isAfLike);
+        if (ch._tmafKind === "pore") {
+          metrics.feat.exit_class = "transmembrane_pore";
+        } else if (ch._tmafKind === "tunnel" && ch._tmafMeta?.ec) {
+          metrics.feat.exit_class = ch._tmafMeta.ec;
         }
-        if ((prof.length - 1) % step !== 0) {
-          const pr = prof[prof.length - 1];
-          const tp = transformFn([pr.X, pr.Y, pr.Z]);
-          const rad = Number(pr.Radius ?? 1);
-          const dist = Number(pr.Distance ?? 0);
-          const frad = Number(pr.FreeRadius ?? rad);
-          pts.push([tp[0], tp[1], tp[2], rad, dist, frad]);
-          rawPts.push([pr.X, pr.Y, pr.Z, rad, dist, frad]);
-        }
-        const metrics = computeChannelMetrics(ch, pts, sses, ca.byAuth, isMembrane, zHalf, isAf);
         // Find bottleneck index on downsampled points
         let dsBn = 0, dsMin = Infinity;
         for (let k = 0; k < pts.length; k++) {
@@ -1792,6 +1987,8 @@ async function loadChannelsDBEntry(src, rawId) {
           liningSet: metrics.liningSet,
           liningSses: metrics.liningSses,
           feat: metrics.feat,
+          tmafKind: ch._tmafKind || "",
+          tmafMeta: ch._tmafMeta || null,
           existingName: exAnn?.Name || "",
           existingDesc: exAnn?.Description || "",
           existingRef: exAnn?.Reference || "",
@@ -1828,6 +2025,7 @@ async function loadChannelsDBEntry(src, rawId) {
       entryFunction: entryAnn.Function || "",
       isMembrane,
       zHalf,
+      plusZSide,
       membraneSource,
       membraneCenterM,
       membraneRadius,
@@ -1836,9 +2034,12 @@ async function loadChannelsDBEntry(src, rawId) {
       structureCifUrl,
       sses,
       channels,
-      cdbUrl: isAf
-        ? `https://channelsdb2.biodata.ceitec.cz/detail/alphafill/${entryId}`
-        : `https://channelsdb2.biodata.ceitec.cz/detail/pdb/${entryId}`,
+      tmafEntry,
+      cdbUrl: isTmaf
+        ? `https://tmalphafold.ttk.hu/entry/${entryId}`
+        : isAf
+          ? `https://channelsdb2.biodata.ceitec.cz/detail/alphafill/${entryId}`
+          : `https://channelsdb2.biodata.ceitec.cz/detail/pdb/${entryId}`,
     };
 
     currentGroupFilter = "all";
@@ -1954,10 +2155,11 @@ function render2DProtsSVG(entry, chan, phiDeg, W = 740, H = 420, forExport = fal
     const zh = entry.zHalf;
     const [, yTopCore] = toPx(uMid, zh);
     const [, yBotCore] = toPx(uMid, -zh);
+    const topIsIc = entry.plusZSide === "intracellular";
     out += `<text x="${padL - 5}" y="${(yTopCore + 3).toFixed(1)}" font-size="9.5" text-anchor="end" fill="#d97706">+${zh.toFixed(1)}</text>`;
     out += `<text x="${padL - 5}" y="${(yBotCore + 3).toFixed(1)}" font-size="9.5" text-anchor="end" fill="#d97706">-${zh.toFixed(1)}</text>`;
-    out += `<text x="${W - padR - 4}" y="13" font-size="10" font-weight="700" text-anchor="end" fill="#0ea5e9">▲ EC / Outer</text>`;
-    out += `<text x="${W - padR - 4}" y="${H - 6}" font-size="10" font-weight="700" text-anchor="end" fill="#10b981">▼ IC / Inner</text>`;
+    out += `<text x="${W - padR - 4}" y="13" font-size="10" font-weight="700" text-anchor="end" fill="${topIsIc ? "#10b981" : "#0ea5e9"}">${topIsIc ? "▲ IC / Inner (+Z)" : "▲ EC / Outer"}</text>`;
+    out += `<text x="${W - padR - 4}" y="${H - 6}" font-size="10" font-weight="700" text-anchor="end" fill="${topIsIc ? "#0ea5e9" : "#10b981"}">${topIsIc ? "▼ EC / Outer (-Z)" : "▼ IC / Inner"}</text>`;
   } else {
     out += `<text x="${W - padR - 4}" y="13" font-size="9.5" font-weight="600" text-anchor="end" fill="${cMuted}">2DProts PCA · φ=${phiDeg}°</text>`;
   }
@@ -2355,7 +2557,9 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
 
   const rootChildren = [
     { kind: "canvas", params: { background_color: bg } },
-    {
+  ];
+  if (entry.structureCifUrl) {
+    rootChildren.push({
       kind: "download",
       params: { url: entry.structureCifUrl },
       children: [
@@ -2371,8 +2575,8 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
           ],
         },
       ],
-    },
-  ];
+    });
+  }
 
   // Selected 3D tunnel surface mesh
   const selMesh = buildTunnelMesh3D(chan.rawPts, 14, 0.35);
@@ -2488,6 +2692,7 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
     const c0 = entry.invTransformFn([mx, my, 0]);
     const vMaj = vSub(entry.invTransformFn([mx + R, my, 0]), c0);
     const vMin = vSub(entry.invTransformFn([mx, my + R, 0]), c0);
+    const topIsIc = entry.plusZSide === "intracellular";
     rootChildren.push({
       kind: "primitives",
       params: { opacity: 0.19, color: "#f59e0b" },
@@ -2500,8 +2705,8 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
             major_axis: vMaj,
             minor_axis: vMin,
             as_circle: true,
-            color: "#38bdf8",
-            tooltip: `EC / Outer membrane leaflet (+${zh.toFixed(1)} Å)`,
+            color: topIsIc ? "#10b981" : "#38bdf8",
+            tooltip: `${topIsIc ? "IC / Inner" : "EC / Outer"} membrane leaflet (+${zh.toFixed(1)} Å)`,
           },
         },
         {
@@ -2512,8 +2717,8 @@ function buildMvsScene(entry, chan, focusTunnel = false) {
             major_axis: vMaj,
             minor_axis: vMin,
             as_circle: true,
-            color: "#f59e0b",
-            tooltip: `IC / Inner membrane leaflet (-${zh.toFixed(1)} Å)`,
+            color: topIsIc ? "#38bdf8" : "#f59e0b",
+            tooltip: `${topIsIc ? "EC / Outer" : "IC / Inner"} membrane leaflet (-${zh.toFixed(1)} Å)`,
           },
         },
       ],
@@ -2715,8 +2920,15 @@ function renderEntryUI() {
   const e = currentEntry;
   document.getElementById("entryTitle").textContent =
     `${e.entryId.toUpperCase()}${e.gene ? " (" + e.gene + ")" : ""}${e.uniprotId && e.uniprotId !== e.entryId ? " · " + e.uniprotId : ""}`;
-  document.getElementById("entrySubtitle").textContent = e.proteinTitle || e.entryFunction || "";
-  document.getElementById("cdbExtLink").href = e.cdbUrl;
+  const subParts = [];
+  if (e.proteinTitle) subParts.push(e.proteinTitle);
+  else if (e.entryFunction) subParts.push(e.entryFunction);
+  if (e.src === "tmalphafold" && e.organism) subParts.push(e.organism);
+  if (e.src === "tmalphafold" && e.tmafEntry?.fc) subParts.push(e.tmafEntry.fc);
+  document.getElementById("entrySubtitle").textContent = subParts.join(" · ");
+  const extLink = document.getElementById("cdbExtLink");
+  extLink.href = e.cdbUrl;
+  extLink.textContent = e.src === "tmalphafold" ? "↗ TmAlphaFold" : "↗ ChannelsDB 2.0";
 
   const mb = document.getElementById("membraneBadge");
   mb.classList.remove("hidden");
@@ -2817,12 +3029,48 @@ function renderSelectedChannel() {
   document.getElementById("sparkHost").innerHTML = renderProfileSpark(ch);
   document.getElementById("sparkMeta").textContent = `L=${ch.feat.length_A} Å · minR=${ch.feat.min_radius_A} Å`;
 
-  // Existing ChannelsDB annotation box
+  // Existing ChannelsDB annotation box OR TmAlphaFold MOLE 2.5 pack metadata
   const exBox = document.getElementById("existingCdbBox");
   if (ch.existingName || ch.existingDesc) {
     exBox.classList.remove("hidden");
     exBox.innerHTML = `<div style="font-weight:700;color:var(--accent);">ChannelsDB annotation: ${escHtml(ch.existingName || "—")}</div>` +
       (ch.existingDesc ? `<div class="muted" style="margin-top:2px;">${escHtml(ch.existingDesc)}</div>` : "");
+  } else if (currentEntry.src === "tmalphafold" && ch.tmafMeta) {
+    const tm = ch.tmafMeta;
+    const te = currentEntry.tmafEntry || {};
+    exBox.classList.remove("hidden");
+    if (ch.tmafKind === "pore") {
+      const vMap = {
+        open_pore: { lbl: "OPEN PORE", col: "#10b981" },
+        tight_or_loop_pinched_pore: { lbl: "TIGHT / LOOP-PINCHED", col: "#f59e0b" },
+        occluded_or_gated_pore: { lbl: "OCCLUDED / GATED", col: "#ef4444" },
+      };
+      const vm = vMap[tm.v] || { lbl: tm.v || "PORE", col: "#14b8a6" };
+      const encPct = Number.isFinite(tm.enc) ? `${Math.round(tm.enc * 100)}%` : "—";
+      const pills = [
+        `<span class="tiny-badge" style="background:${vm.col};">${escHtml(vm.lbl)}</span>`,
+        te.pdbtm ? `<span class="tiny-badge" style="background:#64748b;">In PDBTM</span>` : `<span class="tiny-badge" style="background:#0ea5e9;">Novel vs PDBTM</span>`,
+      ];
+      if (te.ev) pills.push(`<span class="pill" style="padding:0 5px;font-size:10px;">TmAF ${escHtml(te.ev)}</span>`);
+      if (te.tm7a) pills.push(`<span class="tiny-badge" style="background:#a855f7;" title="7-TM animal protein (possible unannotated TrEMBL GPCR)">7TM animal?</span>`);
+      exBox.innerHTML = `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;color:#14b8a6;">
+          <span>🧬 TmAlphaFold MOLE 2.5 Pore</span> ${pills.join(" ")}
+        </div>
+        <div class="muted mono" style="margin-top:3px;font-size:10.5px;">
+          Core minR=${tm.cmr ?? tm.mr} Å · Enclosure=${encPct} · Lining TM helices=${tm.ntml ?? "—"}/${te.ntm ?? "—"} · ${escHtml(te.sp || "")}
+        </div>`;
+    } else {
+      const isLat = tm.ec === "membrane_core" || tm.er === "membrane_facing";
+      const ecCol = isLat ? "#f59e0b" : "#06b6d4";
+      exBox.innerHTML = `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;color:#06b6d4;">
+          <span>🧬 TmAlphaFold MOLE 2.5 Tunnel</span>
+          <span class="tiny-badge" style="background:${ecCol};">${escHtml(tm.ec || tm.er || "tunnel")}</span>
+          ${tm.orig ? `<span class="pill" style="padding:0 5px;font-size:10px;">${escHtml(tm.orig)}</span>` : ""}
+        </div>
+        <div class="muted mono" style="margin-top:3px;font-size:10.5px;">
+          Exit region: ${escHtml(tm.er || "—")} · ${escHtml(te.sp || "Homo sapiens")} · ${te.ntm || "—"} TM
+        </div>`;
+    }
   } else {
     exBox.classList.add("hidden");
   }
@@ -3333,73 +3581,143 @@ async function handlePullFromSheets(silent = false) {
 }
 
 // ============================================================================
-// Catalog Browser (All 85,344 ChannelsDB 2.0 Entries)
+// Catalog Browser (All 85,344 ChannelsDB 2.0 Entries + TmAlphaFold MOLE Pack)
 // ============================================================================
 async function initCatalog() {
   const [data] = await Promise.all([
     fetchJsonSafe(`${CDB_API}/content`),
     ensureLitIndexes(),
+    ensureTmafIndex(),
   ]);
-  if (!data) {
+  catalog = data || { PDB: {}, AlphaFill: {} };
+  const nPdb = Object.keys(catalog.PDB || {}).length;
+  const nAf = Object.keys(catalog.AlphaFill || {}).length;
+  const nLit = litValIndex ? Object.keys(litValIndex).length : 0;
+  const nTmaf = tmafIndex ? Object.keys(tmafIndex.entries || {}).length : 0;
+
+  if (tmafIndex?.counts) {
+    const tc = tmafIndex.counts;
+    const setOpt = (val, text) => {
+      const opt = document.querySelector(`#catFilter option[value="${val}"]`);
+      if (opt) opt.textContent = text;
+    };
+    const nBacProt = (tc.by_kingdom?.bacteria || 0) + (tc.by_kingdom?.protist || 0);
+    const nPlFun = (tc.by_kingdom?.plant || 0) + (tc.by_kingdom?.fungi || 0);
+    setOpt("tmaf_human_open", `🧬 TmAF: Human open pores (${(tc.human_open_pores || 0).toLocaleString("en-US")})`);
+    setOpt("tmaf_human_pores", `🧬 TmAF: Human all buried pores (${(tc.human_pores || 0).toLocaleString("en-US")})`);
+    setOpt("tmaf_human_lateral", `🧬 TmAF: Human lateral membrane tunnels (${(tc.human_lateral_tunnels || 0).toLocaleString("en-US")})`);
+    setOpt("tmaf_human_all", `🧬 TmAF: Human complete atlas (${(tc.human_total || 0).toLocaleString("en-US")})`);
+    setOpt("tmaf_nonhuman_clean", `🌍 TmAF: Non-human open pores — non-7TM (${(tc.nonhuman_open_clean || 0).toLocaleString("en-US")})`);
+    setOpt("tmaf_nonhuman_all", `🌍 TmAF: Non-human all open pores (${(tc.nonhuman_open_all || 0).toLocaleString("en-US")})`);
+    setOpt("tmaf_bacteria_protist", `🦠 TmAF: Bacteria, Archaea & Protists (${nBacProt.toLocaleString("en-US")})`);
+    setOpt("tmaf_plant_fungi", `🌿 TmAF: Plants & Fungi (${nPlFun.toLocaleString("en-US")})`);
+    setOpt("tmaf_all", `🧬 TmAF: Entire pack (${(tc.total || 0).toLocaleString("en-US")})`);
+  }
+
+  if (!data && !nTmaf) {
     document.getElementById("catalogSub").textContent = "Catalog unavailable — you can still enter any PDB / UniProt ID directly.";
     document.getElementById("entryList").innerHTML = `<div class="muted" style="padding:10px;">Failed to load /api/content.</div>`;
     if (!hasRequestedEntry) loadRandomProtein();
     return;
   }
-  catalog = data;
-  const nPdb = Object.keys(catalog.PDB || {}).length;
-  const nAf = Object.keys(catalog.AlphaFill || {}).length;
-  const nLit = litValIndex ? Object.keys(litValIndex).length : 0;
-  document.getElementById("catalogSub").textContent =
-    `Live ChannelsDB 2.0: ${(nPdb + nAf).toLocaleString("en-US")} structures (${nPdb.toLocaleString("en-US")} PDB + ${nAf.toLocaleString("en-US")} AlphaFill)` +
-    (nLit ? ` · ${nLit.toLocaleString("en-US")} lit.-validated w/ residues` : "");
+  const parts = [];
+  if (nPdb + nAf > 0) {
+    parts.push(`Live ChannelsDB 2.0: ${(nPdb + nAf).toLocaleString("en-US")} (${nPdb.toLocaleString("en-US")} PDB + ${nAf.toLocaleString("en-US")} AlphaFill)`);
+  }
+  if (nLit) parts.push(`${nLit.toLocaleString("en-US")} lit.-validated`);
+  if (nTmaf) parts.push(`+${nTmaf.toLocaleString("en-US")} TmAlphaFold MOLE 2.5 pack (48 proteomes)`);
+  document.getElementById("catalogSub").textContent = parts.join(" · ");
+
   applyCatalogFilter();
   if (!hasRequestedEntry) loadRandomProtein();
 }
 
 function applyCatalogFilter() {
-  if (!catalog) return;
+  if (!catalog && !tmafIndex) return;
   const cat = document.getElementById("catFilter").value;
   const q = document.getElementById("catSearch").value.trim().toLowerCase();
+  const isTmafCat = cat.startsWith("tmaf_");
   const isLitCat = cat.startsWith("lit_");
   const out = [];
 
-  if (cat !== "alphafill") {
-    for (const [id, c] of Object.entries(catalog.PDB || {})) {
-      const lit = litValIndex?.[id.toLowerCase()];
-      if (q) {
-        const hay = `${id} ${lit ? (lit[4] + " " + lit[5]) : ""}`.toLowerCase();
-        if (!hay.includes(q)) continue;
-      }
+  if (isTmafCat) {
+    const entries = tmafIndex?.entries || {};
+    const speciesArr = tmafIndex?.species || [];
+    const kingArr = tmafIndex?.kingdoms || [];
+    for (const [id, row] of Object.entries(entries)) {
+      // row: [spIdx, kingIdx, numTm, verdictIdx, minR, nTunnels, nMemCore, inPdbtm, isTm7Animal, gene, name]
+      const [spIdx, kingIdx, numTm, verdictIdx, minR, nTun, nMc, inPdbtm, isTm7A, gene, name] = row;
+      const king = kingArr[kingIdx] || "";
+      const sp = speciesArr[spIdx] || "";
       let keep = false;
-      if (cat === "all") keep = Array.isArray(c) && c.some(v => v > 0);
-      else if (cat === "all_pdb") keep = true;
-      else if (cat === "lit_e1_e3") keep = Boolean(lit && (lit[0] === "E1" || lit[0] === "E2" || lit[0] === "E3"));
-      else if (cat === "lit_all") keep = Boolean(lit);
-      else if (cat === "lit_human") keep = Boolean(lit && lit[1] === 1);
-      else if (cat === "lit_visual") keep = Boolean(lit && lit[3] === 1);
-      else if (cat === "reviewed") keep = (c[2] + c[3]) > 0;
-      else if (cat === "tm_pores") keep = (c[6] + c[7]) > 0;
-      else if (cat === "csa") keep = (c[0] + c[1]) > 0;
-      else if (cat === "cofactor") keep = (c[4] + c[5]) > 0;
-      else if (cat === "procognate") keep = (c[8] + c[9]) > 0;
-      if (keep) out.push({ src: "pdb", id, counts: c });
-    }
-  }
-  if (cat === "all" || cat === "alphafill" || isLitCat) {
-    for (const [id, c] of Object.entries(catalog.AlphaFill || {})) {
-      if ((c[0] || 0) + (c[1] || 0) <= 0) continue;
-      const upLit = litUniProtIndex?.[id.toUpperCase()];
+      if (cat === "tmaf_all") keep = true;
+      else if (cat === "tmaf_human_open") keep = (king === "human" && verdictIdx === 1);
+      else if (cat === "tmaf_human_pores") keep = (king === "human" && verdictIdx > 0);
+      else if (cat === "tmaf_human_lateral") keep = (king === "human" && nMc > 0);
+      else if (cat === "tmaf_human_all") keep = (king === "human");
+      else if (cat === "tmaf_nonhuman_clean") keep = (king !== "human" && verdictIdx === 1 && !isTm7A);
+      else if (cat === "tmaf_nonhuman_all") keep = (king !== "human" && verdictIdx === 1);
+      else if (cat === "tmaf_bacteria_protist") keep = ((king === "bacteria" || king === "protist") && verdictIdx === 1);
+      else if (cat === "tmaf_plant_fungi") keep = ((king === "plant" || king === "fungi") && verdictIdx === 1);
+      else if (cat === "tmaf_novel_pdbtm") keep = (verdictIdx === 1 && !inPdbtm && !isTm7A);
+      if (!keep) continue;
       if (q) {
-        const hay = `${id} ${upLit ? upLit[5] : ""}`.toLowerCase();
+        const hay = `${id} ${gene} ${name} ${sp} ${king}`.toLowerCase();
         if (!hay.includes(q)) continue;
       }
-      let keepAf = !isLitCat;
-      if (cat === "lit_e1_e3") keepAf = Boolean(upLit && (upLit[1] === "E1" || upLit[1] === "E2" || upLit[1] === "E3"));
-      else if (cat === "lit_all") keepAf = Boolean(upLit);
-      else if (cat === "lit_human") keepAf = Boolean(upLit && upLit[2] === 1);
-      else if (cat === "lit_visual") keepAf = Boolean(upLit && upLit[4] === 1);
-      if (keepAf) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
+      out.push({ src: "tmalphafold", id, tmafRow: row, sp, king });
+    }
+    // Sort: human open pores first, then by verdict priority (open > tight > occluded > tunnel-only), then widest minR / most lateral tunnels
+    out.sort((a, b) => {
+      const ra = a.tmafRow, rb = b.tmafRow;
+      if (cat === "tmaf_human_lateral") {
+        return (rb[6] - ra[6]) || (rb[5] - ra[5]) || a.id.localeCompare(b.id);
+      }
+      const va = ra[3] === 0 ? 9 : ra[3];
+      const vb = rb[3] === 0 ? 9 : rb[3];
+      if (va !== vb) return va - vb;
+      if (ra[8] !== rb[8]) return ra[8] - rb[8]; // non-7TM animal before 7TM animal
+      if (rb[4] !== ra[4]) return rb[4] - ra[4]; // wider minR first
+      return a.id.localeCompare(b.id);
+    });
+  } else {
+    if (cat !== "alphafill") {
+      for (const [id, c] of Object.entries(catalog?.PDB || {})) {
+        const lit = litValIndex?.[id.toLowerCase()];
+        if (q) {
+          const hay = `${id} ${lit ? (lit[4] + " " + lit[5]) : ""}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        let keep = false;
+        if (cat === "all") keep = Array.isArray(c) && c.some(v => v > 0);
+        else if (cat === "all_pdb") keep = true;
+        else if (cat === "lit_e1_e3") keep = Boolean(lit && (lit[0] === "E1" || lit[0] === "E2" || lit[0] === "E3"));
+        else if (cat === "lit_all") keep = Boolean(lit);
+        else if (cat === "lit_human") keep = Boolean(lit && lit[1] === 1);
+        else if (cat === "lit_visual") keep = Boolean(lit && lit[3] === 1);
+        else if (cat === "reviewed") keep = (c[2] + c[3]) > 0;
+        else if (cat === "tm_pores") keep = (c[6] + c[7]) > 0;
+        else if (cat === "csa") keep = (c[0] + c[1]) > 0;
+        else if (cat === "cofactor") keep = (c[4] + c[5]) > 0;
+        else if (cat === "procognate") keep = (c[8] + c[9]) > 0;
+        if (keep) out.push({ src: "pdb", id, counts: c });
+      }
+    }
+    if (cat === "all" || cat === "alphafill" || isLitCat) {
+      for (const [id, c] of Object.entries(catalog?.AlphaFill || {})) {
+        if ((c[0] || 0) + (c[1] || 0) <= 0) continue;
+        const upLit = litUniProtIndex?.[id.toUpperCase()];
+        if (q) {
+          const hay = `${id} ${upLit ? upLit[5] : ""}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        let keepAf = !isLitCat;
+        if (cat === "lit_e1_e3") keepAf = Boolean(upLit && (upLit[1] === "E1" || upLit[1] === "E2" || upLit[1] === "E3"));
+        else if (cat === "lit_all") keepAf = Boolean(upLit);
+        else if (cat === "lit_human") keepAf = Boolean(upLit && upLit[2] === 1);
+        else if (cat === "lit_visual") keepAf = Boolean(upLit && upLit[4] === 1);
+        if (keepAf) out.push({ src: "alphafill", id: id.toUpperCase(), counts: c });
+      }
     }
   }
 
@@ -3453,7 +3771,17 @@ function renderCatalogPage() {
     if (litSum) {
       badges.push(`<span class="tier-badge tier-${escHtml(litSum.tier)}" style="font-size:9.5px;padding:1px 4px;" title="Literature validated (${litSum.tier}, ${litSum.nRes} tunnel residues${litSum.gene ? ", " + litSum.gene : ""})">${escHtml(litSum.tier)}:${litSum.nRes}</span>`);
     }
-    if (item.src === "alphafill") {
+    if (item.src === "tmalphafold") {
+      const r = item.tmafRow || [];
+      const vIdx = r[3] || 0, minR = r[4] || 0, nTun = r[5] || 0, nMc = r[6] || 0, inPdbtm = r[7] || 0, isTm7A = r[8] || 0;
+      if (vIdx === 1) badges.push(`<span class="tiny-badge" style="background:#10b981;" title="Open TM pore (core minR=${minR} Å)">OPEN ${minR}</span>`);
+      else if (vIdx === 2) badges.push(`<span class="tiny-badge" style="background:#f59e0b;" title="Tight/loop-pinched TM pore (core minR=${minR} Å)">TIGHT</span>`);
+      else if (vIdx === 3) badges.push(`<span class="tiny-badge" style="background:#ef4444;" title="Occluded/gated TM pore (core minR=${minR} Å)">OCCL</span>`);
+      if (nMc > 0) badges.push(`<span class="tiny-badge" style="background:#06b6d4;" title="${nMc} lateral membrane-core tunnel(s)">LAT:${nMc}</span>`);
+      else if (nTun > 0) badges.push(`<span class="tiny-badge" style="background:#0284c7;" title="${nTun} MOLE 2.5 tunnel(s)">TUN:${nTun}</span>`);
+      if (isTm7A) badges.push(`<span class="tiny-badge" style="background:#a855f7;" title="7-TM animal protein (possible GPCR)">7TM?</span>`);
+      else if (vIdx === 1 && !inPdbtm && badges.length < 3) badges.push(`<span class="tiny-badge" style="background:#0ea5e9;" title="Novel vs PDBTM">NEW</span>`);
+    } else if (item.src === "alphafill") {
       if (item.counts[0]) badges.push(`<span class="tiny-badge" style="background:#ca8a04;">M:${item.counts[0]}</span>`);
       if (item.counts[1]) badges.push(`<span class="tiny-badge" style="background:#a16207;">C:${item.counts[1]}</span>`);
     } else {
@@ -3465,8 +3793,20 @@ function renderCatalogPage() {
       if (c[8] + c[9] && badges.length < 3) badges.push(`<span class="tiny-badge" style="background:#ec4899;">PRO:${c[8] + c[9]}</span>`);
     }
     const gIdx = catPage * CAT_PAGE_SIZE + localIdx;
-    return `<button class="entry-item ${active}" data-src="${item.src}" data-id="${item.id}" data-gidx="${gIdx}" title="${litSum?.gene ? escHtml(litSum.gene + (litSum.uniprot ? " · " + litSum.uniprot : "")) : ""}">
-      <span class="entry-id">${escHtml(item.id.toUpperCase())}</span>
+    let rowTitle = litSum?.gene ? `${litSum.gene}${litSum.uniprot ? " · " + litSum.uniprot : ""}` : "";
+    let labelText = escHtml(item.id.toUpperCase());
+    if (item.src === "tmalphafold") {
+      const r = item.tmafRow || [];
+      const gene = r[9] || "", pname = r[10] || "";
+      const spShort = item.sp ? item.sp.split(" ").slice(0, 2).join(" ") : "";
+      rowTitle = [gene, pname, item.sp, `${r[2] || "?"} TM`].filter(Boolean).join(" · ");
+      const subTag = gene ? gene : (item.king !== "human" ? spShort.replace(/^([A-Z])[a-z]+\s+/, "$1. ") : "");
+      if (subTag) {
+        labelText += ` <span class="muted" style="font-weight:400;font-size:10px;">${escHtml(subTag)}</span>`;
+      }
+    }
+    return `<button class="entry-item ${active}" data-src="${item.src}" data-id="${item.id}" data-gidx="${gIdx}" title="${escHtml(rowTitle)}">
+      <span class="entry-id" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;">${labelText}</span>
       <span class="entry-badges">${badges.slice(0, 3).join("")}</span>
     </button>`;
   }).join("");
@@ -3647,13 +3987,34 @@ function applyTheme() {
 // ============================================================================
 // Event Wiring
 // ============================================================================
-document.getElementById("jumpForm").addEventListener("submit", e => {
+document.getElementById("jumpForm").addEventListener("submit", async e => {
   e.preventDefault();
   const raw = document.getElementById("jumpInput").value.trim();
   if (!raw) return;
-  // Detect PDB (4 chars starting with digit) vs UniProt/AlphaFill
+  if (/^(tmaf|tmalphafold):/i.test(raw)) {
+    loadChannelsDBEntry("tmalphafold", raw.replace(/^(tmaf|tmalphafold):/i, "").trim());
+    return;
+  }
+  if (/^(af|alphafill):/i.test(raw)) {
+    loadChannelsDBEntry("alphafill", raw.replace(/^(af|alphafill):/i, "").trim());
+    return;
+  }
+  // Detect PDB (4 chars starting with digit) vs UniProt (AlphaFill / TmAlphaFold pack)
   const isPdb = /^[0-9][a-zA-Z0-9]{3}$/.test(raw);
-  loadChannelsDBEntry(isPdb ? "pdb" : "alphafill", raw);
+  if (isPdb) {
+    loadChannelsDBEntry("pdb", raw);
+    return;
+  }
+  await ensureTmafIndex();
+  const up = raw.toUpperCase();
+  const inTmaf = Boolean(tmafIndex?.entries?.[up]);
+  const inAf = Boolean(catalog?.AlphaFill?.[up] || catalog?.AlphaFill?.[raw.toLowerCase()]);
+  const cat = document.getElementById("catFilter")?.value || "";
+  if (inTmaf && (cat.startsWith("tmaf_") || !inAf)) {
+    loadChannelsDBEntry("tmalphafold", up);
+  } else {
+    loadChannelsDBEntry("alphafill", up);
+  }
 });
 
 document.querySelectorAll(".preset-chip").forEach(b => b.addEventListener("click", () => {
@@ -3960,17 +4321,34 @@ document.getElementById("chkAutoSync").checked = Boolean(settings.autoSync);
 updateGlobalCounters();
 fetchCommunityTallies();
 ensureLitIndexes();
-(() => {
+ensureTmafIndex();
+(async () => {
   try {
     const sp = new URLSearchParams(window.location.search);
     const p = sp.get("pdb");
     const af = sp.get("alphafill");
+    const tm = sp.get("tmaf") || sp.get("tmalphafold");
+    const catParam = sp.get("cat");
+    if (catParam) {
+      const sel = document.getElementById("catFilter");
+      if (sel && Array.from(sel.options).some(o => o.value === catParam)) {
+        sel.value = catParam;
+      }
+    }
     const anyId = sp.get("id");
     if (p) { loadChannelsDBEntry("pdb", p); return; }
+    if (tm) { loadChannelsDBEntry("tmalphafold", tm); return; }
     if (af) { loadChannelsDBEntry("alphafill", af); return; }
     if (anyId) {
-      const isPdb = /^[0-9][a-zA-Z0-9]{3}$/.test(anyId.trim());
-      loadChannelsDBEntry(isPdb ? "pdb" : "alphafill", anyId);
+      const cleaned = anyId.trim();
+      const isPdb = /^[0-9][a-zA-Z0-9]{3}$/.test(cleaned);
+      if (isPdb) { loadChannelsDBEntry("pdb", cleaned); return; }
+      await ensureTmafIndex();
+      if (tmafIndex?.entries?.[cleaned.toUpperCase()]) {
+        loadChannelsDBEntry("tmalphafold", cleaned);
+      } else {
+        loadChannelsDBEntry("alphafill", cleaned);
+      }
       return;
     }
   } catch (_) {}
